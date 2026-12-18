@@ -1,0 +1,95 @@
+# Internal API gateway (Kong 2.8, declarative). Only Caddy and the edge functions talk to it.
+# Routes the app uses: /auth/v1 (sign-in), /functions/v1 (ops-sync, ops-admin), /realtime/v1 (live updates).
+# /rest/v1 is used by the functions with the service key; Caddy does not expose it to the internet.
+_format_version: "2.1"
+_transform: true
+
+consumers:
+  - username: anon
+    keyauth_credentials:
+      - key: $SUPABASE_ANON_KEY
+  - username: service_role
+    keyauth_credentials:
+      - key: $SUPABASE_SERVICE_KEY
+
+acls:
+  - consumer: anon
+    group: anon
+  - consumer: service_role
+    group: admin
+
+services:
+  ## Auth: open callback routes (no API key)
+  - name: auth-v1-open
+    url: http://auth:9999/verify
+    routes:
+      - name: auth-v1-open
+        strip_path: true
+        paths: [/auth/v1/verify]
+    plugins:
+      - name: cors
+  ## Auth: everything else needs the anon or service key
+  - name: auth-v1
+    url: http://auth:9999/
+    routes:
+      - name: auth-v1-all
+        strip_path: true
+        paths: [/auth/v1/]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: false }
+      - name: acl
+        config: { hide_groups_header: true, allow: [admin, anon] }
+
+  ## Database API (PostgREST) — the functions only (service key); RLS protects everything else
+  - name: rest-v1
+    url: http://rest:3000/
+    routes:
+      - name: rest-v1-all
+        strip_path: true
+        paths: [/rest/v1/]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: true }
+      - name: acl
+        config: { hide_groups_header: true, allow: [admin, anon] }
+
+  ## Realtime websocket (private channels; Realtime checks ops_rt_read / ops_rt_send on realtime.messages)
+  - name: realtime-v1-ws
+    url: http://realtime-dev.supabase-realtime:4000/socket
+    protocol: ws
+    routes:
+      - name: realtime-v1-ws
+        strip_path: true
+        paths: [/realtime/v1/]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: false }
+      - name: acl
+        config: { hide_groups_header: true, allow: [admin, anon] }
+  ## Realtime REST (broadcast from ops-sync with the service key)
+  - name: realtime-v1-rest
+    url: http://realtime-dev.supabase-realtime:4000/api
+    protocol: http
+    routes:
+      - name: realtime-v1-rest
+        strip_path: true
+        paths: [/realtime/v1/api]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: false }
+      - name: acl
+        config: { hide_groups_header: true, allow: [admin] }
+
+  ## Edge functions: they check the user's token themselves (verify_jwt = false, as on Supabase Cloud)
+  - name: functions-v1
+    url: http://functions:9000/
+    read_timeout: 160000
+    routes:
+      - name: functions-v1-all
+        strip_path: true
+        paths: [/functions/v1/]

@@ -1,0 +1,57 @@
+# Caddy: the only public entry point. HTTPS for the app (ops.html) and the API under one name.
+# TLS_MODE (from .env) picks one of the three snippets below: acme | internal | custom.
+{
+	admin 127.0.0.1:2019
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+(tls-acme) {
+	tls {$ACME_EMAIL}
+}
+(tls-internal) {
+	# Caddy's own certificate authority. Export its root with ./scripts/export-ca.sh and install it on every
+	# phone and PC (MDM / Group Policy); without that, browsers refuse the connection.
+	tls internal
+}
+(tls-custom) {
+	# Your company's certificate (full chain) and key, mounted read-only from ./certs
+	tls /certs/cert.pem /certs/key.pem
+}
+
+{$SITE_DOMAIN} {
+	import tls-{$TLS_MODE}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "geolocation=(), microphone=()"
+		-Server
+	}
+
+	route {
+		# Not for devices: the database API, Realtime's server API and the account admin API stay inside the server.
+		@internal path /rest/v1/* /realtime/v1/api/* /auth/v1/admin/* /auth/v1/signup /auth/v1/invite
+		respond @internal "Not here" 403
+
+		# The API the app uses: sign-in, ops-sync / ops-admin, live updates (websocket)
+		@api path /auth/v1/* /functions/v1/* /realtime/v1/*
+		reverse_proxy @api kong:8000
+
+		# The app itself (ops.html, pre-configured for this server by scripts/configure-app.sh)
+		redir / /ops.html 302
+		@sw path /sw.js /ops.html
+		header @sw Cache-Control "no-cache"
+		root * /srv/app
+		file_server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

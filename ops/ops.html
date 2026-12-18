@@ -5476,6 +5476,16 @@ if (typeof module !== 'undefined') module.exports = OpsCore;
     } catch { /* ignore malformed link */ }
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // Self-hosted server preset (deploy/selfhost/scripts/configure-app.sh writes it into ops.html):
+  // a JSON script block with id "ops-cloud-preset": {"url":"https://…","anonKey":"…","company":"…","join":"…"}
+  // Used only while this device is not connected yet; the public anon key only, never a server key.
+  if (!store.get().prefs.cloud) {
+    try {
+      const el = document.getElementById('ops-cloud-preset');
+      const c = el ? JSON.parse(el.textContent || 'null') : null;
+      if (c && /^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(c.url || '') && typeof c.anonKey === 'string' && c.anonKey) store.dispatch({ type: 'prefs/set', payload: { cloud: { url: String(c.url).replace(/\/+$/, ''), anonKey: c.anonKey, ...(/^[\w-]{2,64}$/.test(c.company || '') && /^[0-9a-f]{32}$/.test(c.join || '') ? { pinCo: c.company, pinJoin: c.join } : {}) } } });
+    } catch { /* malformed preset: the app starts unconnected */ }
+  }
   window.__ops = { store, sync }; // handy for debugging / WebView2 host integration
 
   // ---------------------------------------------------------------- session & ui state
