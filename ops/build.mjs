@@ -19,6 +19,8 @@ const html = read('shell.html')
   .replace('/*@CORE*/', () => read('core.js'))
   .replace('/*@UI*/', () => read('ui.js').replace('/*@FIELD*/', () => read('field.js').replace('/*@FIELD_I18N*/', () => JSON.stringify(JSON.parse(read('field-i18n.json'))))))
   .replace('/*@QRCODE*/', () => qrLib());
+// An inlined source must never contain a closing script tag: the browser would end the <script> there.
+for (const f of ['core.js', 'ui.js', 'field.js']) if (/<\/script/i.test(read(f))) throw new Error(`${f} contains "</script" — it would break the inlined page`);
 for (const s of ['/*@QRCODE*/', '/*@STYLES*/', '/*@CORE*/', '/*@UI*/', '/*@FIELD*/', '/*@FIELD_I18N*/']) if (html.includes(s)) throw new Error(`placeholder ${s} not replaced`);
 writeFileSync(path.join(dir, 'ops.html'), html);
 console.log(`ops/ops.html written (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`);
