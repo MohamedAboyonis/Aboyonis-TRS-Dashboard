@@ -6,7 +6,7 @@ name: Deploy ops.html to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['ops/**', 'supabase/functions/_shared/**', '.github/workflows/pages.yml']
+    paths: ['ops/**', 'moka/**', 'supabase/functions/_shared/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,11 @@ jobs:
         run: |
           node ops/build.mjs
           git diff --exit-code -- ops/ops.html || { echo "::error::ops/ops.html is out of date — run 'npm run build:ops' and commit it"; exit 1; }
+      - name: Check the committed moka.html matches its sources, and test its maths and search
+        run: |
+          node moka/build.mjs
+          git diff --exit-code -- moka/moka.html || { echo "::error::moka/moka.html is out of date — run 'npm run build:moka' and commit it"; exit 1; }
+          node --test moka/tests/core.test.mjs
       - name: Unit tests (core maths, IO, WhatsApp, store, sync, server rules)
         run: node --test ops/tests/core.test.mjs ops/tests/cloud.test.mjs
       - name: Assemble site
@@ -57,6 +62,10 @@ jobs:
           <script>location.replace('ops.html' + location.search + location.hash);</script>
           <a href="ops.html">Open ops.html</a>
           HTML
+          # Moka Oilfield AI lives beside the ops app, at /moka/
+          mkdir -p _site/moka
+          cp moka/moka.html moka/manifest.webmanifest moka/sw.js moka/icon.svg _site/moka/
+          cp moka/moka.html _site/moka/index.html
           touch _site/.nojekyll
           ls -la _site
       - uses: actions/configure-pages@v5

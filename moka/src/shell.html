@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="referrer" content="no-referrer">
+<title>Moka Oilfield AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+/*@STYLES*/
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><div class="logo">M</div><div>Moka Oilfield AI</div></div>
+  <button class="primary" data-act="new" data-t="newChat"></button>
+  <nav id="nav"></nav>
+  <input id="chatSearch" type="search">
+  <div id="chatList"></div>
+</aside>
+<main>
+  <header>
+    <button id="menu" data-act="menu" aria-label="Menu">☰</button>
+    <h1 id="title"></h1>
+    <span class="badge" id="badge"></span>
+    <button data-act="lang" id="langBtn"></button>
+    <button data-act="theme" aria-label="Theme">◐</button>
+  </header>
+  <div id="view"></div>
+  <div id="composer">
+    <div id="attachments"></div>
+    <div class="row">
+      <button data-act="attach" aria-label="Attach">📎</button>
+      <button data-act="mic" aria-label="Voice">🎤</button>
+      <textarea id="input" rows="1" dir="auto"></textarea>
+      <button class="primary" id="send" data-act="send"></button>
+    </div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" multiple hidden>
+<script type="text/plain" id="pdfjs">/*@PDFJS*/</script>
+<script type="text/plain" id="pdfworker">/*@PDFWORKER*/</script>
+<script>
+(() => {
+'use strict';
+/*@KB*/
+/*@CORE*/
+/*@UI*/
+})();
+</script>
+</body>
+</html>
