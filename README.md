@@ -102,3 +102,9 @@ supabase/schema.sql      cloud database with row-level security
 ## Integrated Operations Management System (`ops/ops.html`)
 
 A second, standalone deliverable sits next to the React app. It is a white-label, bilingual (Arabic/English) **single-file** system with a Management view and a Technicians view, sharing one live data store. It covers WBS, POB, timesheets (including 16th–15th cycles and AL/UL in- vs outside-country), a two-way WhatsApp hub, CSV/Excel/JSON import and export, and sync. Open `ops/ops.html` directly, use the hosted copy at https://mohamedaboyonis.github.io/Aboyonis-TRS-Dashboard/ (GitHub Pages), or see [`ops/README.md`](ops/README.md).
+
+---
+
+## Casing Running Planner (`casing-planner/casing-planner.html`)
+
+A standalone, offline planner for TRS supervisors: casing and equipment checks, tally import and audit, hookload simulation, live running log and a PJSM report, in English or Arabic. See [`casing-planner/README.md`](casing-planner/README.md).
