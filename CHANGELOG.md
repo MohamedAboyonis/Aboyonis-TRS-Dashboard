@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: self-hosted server package
+
+- **`deploy/selfhost/`** runs the app's server inside the company, with no cloud. It uses open-source Supabase in Docker Compose, with every image pinned by version and digest:
+  - Postgres, Auth, PostgREST, Realtime, Edge Runtime and Kong;
+  - Caddy as the only public entry, with HTTPS from Let's Encrypt, an internal CA or the company certificate;
+  - Studio, optional and only on localhost.
+- **Scripts:**
+  - `generate-secrets` (random passwords and anon/service_role JWTs);
+  - `init` (ordered, tracked migrations with checks for `ops_rt_read`/`ops_rt_send`, `ops_pins` and `ops_alerts`; deploys `ops-sync`/`ops-admin`; first company and administrator with a one-time password);
+  - `backup`, `restore` (one transaction) and `upgrade` (backup first, automatic rollback of functions and app if the health check fails);
+  - `healthcheck`: PASS/FAIL for the DB, sign-in, `ops-sync`, live Realtime and room permissions.
+  - systemd timers for the daily backup and a 5-minute health check.
+- **Bilingual README for IT:** sizing, ports, DNS and certificates, install, hardening, monitoring, restore test, effort estimate and limits.
+- **App:** `ops.html` reads an optional `ops-cloud-preset` JSON block (server address, public key, company link) on a device that is not connected yet. The build now refuses any source that contains a closing script tag.
+- **Tests:** `ops/tests/preset-e2e.test.mjs`. On a real Docker stack, `deploy/selfhost/tests/app-e2e.mjs` and `healthcheck.sh` were run, plus backup → restore into a second stack, and upgrade with forced failures.
+
 ## Unreleased: daily alerts
 
 - **New page 🔔 Daily alerts** (التنبيهات اليومية) for every office section, with an unread count on the menu and the bell. It lists, day by day, every event the technicians sent: start, progress, delay, safety, "I need something", finish, timesheet days and periods, leave requests and certificate photos.

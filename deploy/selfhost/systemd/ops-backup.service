@@ -1,0 +1,17 @@
+# Daily database backup for the self-hosted Operations server.
+# Install (adjust WorkingDirectory to where deploy/selfhost lives):
+#   sudo cp systemd/ops-backup.* /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now ops-backup.timer      # check: systemctl list-timers ops-backup
+[Unit]
+Description=Operations server: database backup (pg_dump)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ops/deploy/selfhost
+ExecStart=/opt/ops/deploy/selfhost/scripts/backup.sh
+# Optional: copy the new backup off the server, e.g.
+# ExecStartPost=/usr/bin/rsync -a --delete /opt/ops/deploy/selfhost/backups/ backup@nas.example.local:/srv/ops-backups/
+Nice=10
+IOSchedulingClass=idle
