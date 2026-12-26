@@ -1,0 +1,35 @@
+{
+  "id": "oil-gas",
+  "version": 1,
+  "order": 1,
+  "icon": "🛢",
+  "name": { "en": "Oil & Gas services", "ar": "خدمات النفط والغاز" },
+  "desc": {
+    "en": "Rigs, WBS jobs, POB, crew rotation, casing and tubing runs, workshop and equipment certificates.",
+    "ar": "الحفارات، مهام WBS، الأفراد بالموقع، تدوير الطواقم، تنزيل الكيسنج والتيوبنج، الورشة وشهادات المعدات."
+  },
+  "tagline": { "en": "Tubular Running Services", "ar": "خدمات تنزيل الأنابيب" },
+  "_note": "The reference pack: its words are the app's own words, so terms and strings stay empty (no change for existing companies).",
+  "subIndustries": [
+    { "id": "trs", "name": { "en": "Tubular Running Services (TRS)", "ar": "خدمات تنزيل الأنابيب (TRS)" }, "skills": ["Tong operator", "CRT operator", "Torque-turn operator", "Stabber", "Supervisor", "Helper"] },
+    { "id": "drilling", "name": { "en": "Drilling", "ar": "الحفر" }, "skills": ["Toolpusher", "Driller", "Assistant driller", "Derrickman", "Floorman", "Roustabout"] },
+    { "id": "wireline", "name": { "en": "Wireline", "ar": "السلك الكهربائي (Wireline)" }, "skills": ["Wireline engineer", "Wireline operator", "Winch operator"], "review": "needs-domain-expert" },
+    { "id": "workshop", "name": { "en": "Workshop / Inspection", "ar": "الورشة / الفحص" }, "skills": ["Mechanic", "Machinist", "NDT inspector", "QA/QC inspector", "Storekeeper"] },
+    { "id": "cementing", "name": { "en": "Cementing", "ar": "التسميت" }, "skills": ["Cementing engineer", "Cementing supervisor", "Pump operator", "Bulk plant operator"], "review": "needs-domain-expert" },
+    { "id": "coiled-tubing", "name": { "en": "Coiled Tubing", "ar": "الأنابيب الملفوفة (Coiled Tubing)" }, "skills": ["CT supervisor", "CT operator", "Pump operator", "Crane operator"], "review": "needs-domain-expert" },
+    { "id": "directional", "name": { "en": "Directional Drilling", "ar": "الحفر الموجّه" }, "skills": ["Directional driller", "MWD engineer", "LWD engineer"], "review": "needs-domain-expert" },
+    { "id": "well-testing", "name": { "en": "Well Testing", "ar": "اختبار الآبار" }, "skills": ["Well test supervisor", "Well test operator", "Data acquisition engineer"], "review": "needs-domain-expert" },
+    { "id": "rental-tools", "name": { "en": "Rental Tools & Accessories", "ar": "تأجير العدد والملحقات" }, "skills": ["Tool technician", "Inspector", "Storekeeper", "Driver"] }
+  ],
+  "modules": ["dashboard", "smart", "notif", "wbs", "pob", "timesheet", "approvals", "summary", "analytics", "people", "crew", "clients", "finance", "payroll", "whatsapp", "io", "equipment", "workshop", "hse", "settings"],
+  "terms": {},
+  "strings": { "ui": {}, "field": {} },
+  "defaults": {
+    "crewCertKinds": ["H2S awareness", "IWCF well control", "IADC RigPass", "First aid / CPR", "Fire fighting", "NDT level II", "Rigging & slinging"],
+    "review": { "crewCertKinds": "suggested starting list — confirm with the company's HSE and client requirements" }
+  },
+  "kpis": ["activeJobs", "pobToday", "fleetOverdue", "certsExpiring", "hseDaysLti"],
+  "compliance": ["crew certificate expiry (H2S, well control…)", "equipment certificates (COC, load test, NDT)", "maintenance due", "rotation / rest days"],
+  "reports": ["Daily operations report", "POB by day (Excel/PDF)", "Service ticket", "Timesheet period", "HSE monthly report"],
+  "demo": null
+}

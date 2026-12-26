@@ -2,7 +2,7 @@
   // A separate, very simple phone app for technicians: no sidebar, settings or tables. One step per screen, big buttons,
   // short texts (ar/en from ops/src/field-i18n.json), Western digits, a big "Done ✓" after each action, offline-first.
   const FT = /*@FIELD_I18N*/;
-  const F = (k, v) => { const s = (FT[lang()] || FT.en)[k] ?? FT.en[k] ?? k; return v ? s.replace(/\{(\w+)\}/g, (_, x) => (v[x] ?? '')) : s; };
+  const F = (k, v) => { const s = C.termText(lang(), k, (FT[lang()] || FT.en)[k] ?? FT.en[k] ?? k, 'field'); return v ? s.replace(/\{(\w+)\}/g, (_, x) => (v[x] ?? '')) : s; };
   const FPAGES = ['home', 'job', 'days', 'leave', 'certs', 'help', 'pay'];
   ui.f = { install: false, done: null, no: '', err: '', keep: false, leave: null, days: '', certKind: null, busy: false, up: null, dayEdit: null };
   const KEEP = 'ops:keep';

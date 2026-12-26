@@ -12,6 +12,12 @@
 //          pinSession(userId) (a new sign-in session for that account: { access_token, refresh_token, expires_in, user })
 import { planBatch, ROLES, MAX_BATCH, DEPTS, deptOf, viewAction, viewSnapshot, rtMessages, rtRoomsOf, teamsFromEmployees, alertOf, alertSees, alertMessages, ALERT_STATES, ALERT_KEEP_DAYS, periodsFromData, workedCodesOf, PIN_FAILS_MAX, passWeak, normNo, newPin, pinHashOf, pinMatches, pinEmail, randomHex, sameText } from './sync-logic.js';
 
+// The company's field of work (industry pack id) for the ops_companies.industry / sub_industry columns. Only a value
+// that is present and well formed is stored: an older app that sends no industry never overwrites the saved one.
+const IND_RE = /^[a-z][a-z0-9-]{1,39}$/;
+const industryCols = (co) => (co && typeof co.industry === 'string' && IND_RE.test(co.industry)
+  ? { industry: co.industry, sub_industry: typeof co.subIndustry === 'string' && IND_RE.test(co.subIndustry) ? co.subIndustry : null } : {});
+
 export const CORS = {
   'Access-Control-Allow-Origin': '*', // ops.html runs from file://, WebView2 virtual hosts and any intranet origin
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -58,7 +64,7 @@ export async function handleSync(db, req, { now = () => new Date() } = {}) {
     await db.putSnapshot(cid, seq, snap, user.id);
     await db.setLocks(cid, (snap.data.locks || []).filter((l) => l && !l.emp).map((l) => ({ from: l.from, to: l.to }))); // a person's approved period: settings.periods
     // the team directory and working-day codes the server needs to check day requests (no names, no pay)
-    await db.updateCompany(cid, { name: snap.company.name, settings: { ...(company.settings || {}), techWindowDays: snap.company.techWindowDays ?? company.settings?.techWindowDays ?? 2, teams: teamsFromEmployees(snap.data.employees), periods: periodsFromData(snap.data.tsPeriods), workedCodes: workedCodesOf(snap.company) } });
+    await db.updateCompany(cid, { name: snap.company.name, ...industryCols(snap.company), settings: { ...(company.settings || {}), techWindowDays: snap.company.techWindowDays ?? company.settings?.techWindowDays ?? 2, teams: teamsFromEmployees(snap.data.employees), periods: periodsFromData(snap.data.tsPeriods), workedCodes: workedCodesOf(snap.company) } });
     return json(200, { ok: true, seq });
   }
 
@@ -79,7 +85,7 @@ export async function handleSync(db, req, { now = () => new Date() } = {}) {
     if (cs || teamsChanged) {
       const settings = { ...(company.settings || {}), teams: plan.teams, periods: plan.periods };
       if (cs) Object.assign(settings, { techWindowDays: cs.payload.techWindowDays ?? company.settings?.techWindowDays ?? 2, workedCodes: workedCodesOf(cs.payload) });
-      await db.updateCompany(cid, { ...(cs ? { name: cs.payload.name } : {}), settings });
+      await db.updateCompany(cid, { ...(cs ? { name: cs.payload.name, ...industryCols(cs.payload) } : {}), settings });
     }
     // daily alerts: a technician's events go to the people who answer for him (alertSees)
     let alertMsgs = [];
@@ -237,7 +243,7 @@ export async function handleAdmin(db, req) {
         const m = await db.getMember(c.id, user.id);
         return m?.role === 'admin' ? json(200, { ok: true, existing: true }) : json(409, { error: 'company-exists' });
       }
-      await db.createCompany({ id: c.id, name: c.name || {}, settings: { techWindowDays: c.settings?.techWindowDays ?? 2 }, created_by: user.id });
+      await db.createCompany({ id: c.id, name: c.name || {}, ...industryCols(c), settings: { techWindowDays: c.settings?.techWindowDays ?? 2 }, created_by: user.id });
       await db.upsertMember({ company_id: c.id, user_id: user.id, role: 'admin', dept: 'mgmt', emp_id: null, display_name: body.displayName || user.email, email: user.email });
       return json(200, { ok: true });
     }
