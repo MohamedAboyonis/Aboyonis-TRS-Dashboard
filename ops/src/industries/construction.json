@@ -1,0 +1,436 @@
+{
+  "id": "construction",
+  "version": 1,
+  "order": 2,
+  "icon": "🏗",
+  "name": {
+    "en": "Construction & Contracting",
+    "ar": "الإنشاءات والمقاولات"
+  },
+  "desc": {
+    "en": "Projects and sites, daily manpower, crews and subcontracted staff, heavy equipment and safety certificates.",
+    "ar": "المشاريع والمواقع، العمالة اليومية، الطواقم وعمالة المقاولين، المعدات الثقيلة وشهادات السلامة."
+  },
+  "tagline": {
+    "en": "Construction & Contracting",
+    "ar": "الإنشاءات والمقاولات"
+  },
+  "_review": "Starting point only. Every list below can be edited by the admin in Settings; items marked review need a construction professional to confirm.",
+  "subIndustries": [
+    {
+      "id": "building",
+      "name": {
+        "en": "Building works",
+        "ar": "أعمال المباني"
+      }
+    },
+    {
+      "id": "civil",
+      "name": {
+        "en": "Civil / infrastructure",
+        "ar": "الأعمال المدنية والبنية التحتية"
+      }
+    },
+    {
+      "id": "mep",
+      "name": {
+        "en": "MEP contracting",
+        "ar": "مقاولات الكهروميكانيك (MEP)"
+      }
+    }
+  ],
+  "modules": [
+    "dashboard",
+    "notif",
+    "wbs",
+    "pob",
+    "timesheet",
+    "approvals",
+    "summary",
+    "analytics",
+    "people",
+    "crew",
+    "clients",
+    "finance",
+    "payroll",
+    "whatsapp",
+    "io",
+    "equipment",
+    "hse",
+    "smart",
+    "settings"
+  ],
+  "terms": {
+    "rig": {
+      "en": {
+        "one": "Site",
+        "many": "Sites"
+      },
+      "ar": {
+        "one": "موقع",
+        "many": "مواقع"
+      }
+    },
+    "wbs": {
+      "en": {
+        "one": "Project code"
+      },
+      "ar": {
+        "one": "رمز المشروع"
+      }
+    },
+    "pob": {
+      "en": {
+        "one": "Manpower"
+      },
+      "ar": {
+        "one": "العمالة بالموقع"
+      }
+    }
+  },
+  "strings": {
+    "ui": {
+      "nav.wbs": {
+        "en": "Projects & jobs",
+        "ar": "المشاريع والمهام"
+      },
+      "nav.pob": {
+        "en": "Manpower",
+        "ar": "العمالة بالموقع"
+      },
+      "fleet.title": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "rep.fleet": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "fleet.sizes": {
+        "en": "Sites by scale",
+        "ar": "المواقع حسب حجم العمل"
+      },
+      "wbs.rigs": {
+        "en": "Sites & project codes",
+        "ar": "المواقع ورموز المشاريع"
+      },
+      "f.size": {
+        "en": "Scale",
+        "ar": "حجم العمل"
+      },
+      "f.sizes": {
+        "en": "Scale",
+        "ar": "حجم العمل"
+      },
+      "k.bySize": {
+        "en": "Jobs by scale",
+        "ar": "المهام حسب حجم العمل"
+      },
+      "an.size": {
+        "en": "Jobs by scale",
+        "ar": "المهام حسب حجم العمل"
+      },
+      "grp.Rig": {
+        "en": "Sites",
+        "ar": "المواقع"
+      },
+      "fu.ph.rigup": {
+        "en": "Mobilize",
+        "ar": "تجهيز الموقع"
+      },
+      "fu.ph.pickup": {
+        "en": "Preparation",
+        "ar": "التحضير"
+      },
+      "fu.ph.running": {
+        "en": "Main work",
+        "ar": "العمل الرئيسي"
+      },
+      "fu.ph.cementing": {
+        "en": "Finishing",
+        "ar": "التشطيب"
+      },
+      "fu.ph.rigdown": {
+        "en": "Demobilize",
+        "ar": "إخلاء الموقع"
+      },
+      "fu.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "fu.it.elevator": {
+        "en": "Lifting gear",
+        "ar": "معدات رفع"
+      },
+      "fu.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "fu.it.torque": {
+        "en": "Measuring tools",
+        "ar": "أدوات قياس"
+      },
+      "fu.it.dies": {
+        "en": "Consumables",
+        "ar": "مستهلكات"
+      },
+      "fu.it.seals": {
+        "en": "Fixings",
+        "ar": "مثبتات"
+      },
+      "fu.it.couplings": {
+        "en": "Fittings",
+        "ar": "وصلات"
+      },
+      "sk.listHelp": {
+        "en": "Your own list, one per line — for example foreman, mason, carpenter, steel fixer, equipment operator. Used in People, crew planning and Dispatch.",
+        "ar": "قائمتكم الخاصة، مهارة في كل سطر — مثل مراقب عمال، بنّاء، نجار، حداد تسليح، مشغّل معدات. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."
+      },
+      "ai.askPh": {
+        "en": "e.g. Who should go to Site 12 next week? Which sites are late?",
+        "ar": "مثال: من يذهب إلى موقع 12 الأسبوع القادم؟ ما المواقع المتأخرة؟"
+      },
+      "f.joints": {
+        "en": "Units done",
+        "ar": "الوحدات المنجزة"
+      },
+      "k.jph": {
+        "en": "Units / hr",
+        "ar": "وحدة / ساعة"
+      },
+      "fu.joints": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "jm.joints": {
+        "en": "Units",
+        "ar": "الوحدات"
+      },
+      "ct.u.joint": {
+        "en": "Per unit",
+        "ar": "لكل وحدة"
+      },
+      "set.sizes": {
+        "en": "Size / category values",
+        "ar": "قيم المقاس / الفئة"
+      },
+      "setup.sites": {
+        "en": "Sites (with project codes)",
+        "ar": "المواقع (مع رموز المشاريع)"
+      }
+    },
+    "field": {
+      "up.ph.rigup": {
+        "en": "🏗 Mobilize",
+        "ar": "🏗 تجهيز الموقع"
+      },
+      "up.ph.pickup": {
+        "en": "📐 Preparation",
+        "ar": "📐 التحضير"
+      },
+      "up.ph.running": {
+        "en": "🔨 Main work",
+        "ar": "🔨 العمل الرئيسي"
+      },
+      "up.ph.cementing": {
+        "en": "🧱 Finishing",
+        "ar": "🧱 التشطيب"
+      },
+      "up.ph.rigdown": {
+        "en": "🚚 Demobilize",
+        "ar": "🚚 إخلاء الموقع"
+      },
+      "up.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "up.it.elevator": {
+        "en": "Lifting gear",
+        "ar": "معدات رفع"
+      },
+      "up.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "up.it.torque": {
+        "en": "Measuring tools",
+        "ar": "أدوات قياس"
+      },
+      "up.jointsQ": {
+        "en": "How many units today?",
+        "ar": "كم وحدة اليوم؟"
+      },
+      "up.jointsN": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "up.jointsOpt": {
+        "en": "Units done (optional)",
+        "ar": "الوحدات المنجزة (اختياري)"
+      },
+      "up.jointsClear": {
+        "en": "None",
+        "ar": "بدون"
+      }
+    }
+  },
+  "defaults": {
+    "sizes": [
+      "Small works",
+      "Medium",
+      "Large",
+      "Major"
+    ],
+    "skills": [
+      "Foreman",
+      "Mason",
+      "Carpenter",
+      "Steel fixer",
+      "Electrician",
+      "Plumber",
+      "Equipment operator",
+      "Scaffolder",
+      "Labourer",
+      "Safety officer"
+    ],
+    "crewCertKinds": [
+      "Working at height",
+      "Scaffolding",
+      "Rigging & slinging",
+      "Confined space entry",
+      "First aid",
+      "Heavy equipment operator licence",
+      "Fire watch"
+    ],
+    "tbmTemplates": [
+      {
+        "id": "tbm_c_height",
+        "topic": {
+          "en": "Working at height & scaffolds",
+          "ar": "العمل على ارتفاع والسقالات"
+        },
+        "hazards": {
+          "en": "Falls, dropped objects, unstable scaffold",
+          "ar": "السقوط، سقوط الأجسام، سقالة غير ثابتة"
+        },
+        "controls": {
+          "en": "Inspected scaffold tag, full harness, toe boards, exclusion zone below",
+          "ar": "بطاقة فحص السقالة، حزام كامل، ألواح حماية، منطقة محظورة أسفل"
+        }
+      },
+      {
+        "id": "tbm_c_excavation",
+        "topic": {
+          "en": "Excavations & trenches",
+          "ar": "الحفريات والخنادق"
+        },
+        "hazards": {
+          "en": "Collapse, buried services, falls into the trench",
+          "ar": "الانهيار، الخدمات المدفونة، السقوط في الخندق"
+        },
+        "controls": {
+          "en": "Shoring or battering, service drawings checked, barriers, safe access",
+          "ar": "تدعيم أو ميل الجوانب، مراجعة مخططات الخدمات، حواجز، مدخل آمن"
+        }
+      },
+      {
+        "id": "tbm_c_lifting",
+        "topic": {
+          "en": "Lifting with cranes",
+          "ar": "الرفع بالرافعات"
+        },
+        "hazards": {
+          "en": "Suspended loads, overturning, contact with power lines",
+          "ar": "الأحمال المعلقة، الانقلاب، ملامسة خطوط الكهرباء"
+        },
+        "controls": {
+          "en": "Lift plan, certified slings, banksman, tag lines, keep clear",
+          "ar": "خطة رفع، حبال معتمدة، مؤشر رافعة، حبال توجيه، الابتعاد عن الحمل"
+        }
+      },
+      {
+        "id": "tbm_c_heat",
+        "topic": {
+          "en": "Heat stress",
+          "ar": "الإجهاد الحراري"
+        },
+        "hazards": {
+          "en": "Dehydration, heat exhaustion",
+          "ar": "الجفاف، الإنهاك الحراري"
+        },
+        "controls": {
+          "en": "Water, shade, rest breaks, buddy checks",
+          "ar": "مياه، ظل، فترات راحة، متابعة الزميل"
+        }
+      }
+    ],
+    "review": {
+      "skills": "needs-domain-expert",
+      "crewCertKinds": "needs-domain-expert (licences differ by country)",
+      "tbmTemplates": "needs-domain-expert",
+      "sizes": "placeholder scale buckets"
+    }
+  },
+  "kpis": [
+    "activeJobs",
+    "pobToday",
+    "certsExpiring",
+    "hseDaysLti"
+  ],
+  "compliance": [
+    "worker certificate expiry (height, scaffolding, rigging…)",
+    "equipment inspection certificates",
+    "equipment maintenance due"
+  ],
+  "reports": [
+    "Daily site report (from the daily operations report)",
+    "Manpower by day (Excel/PDF)",
+    "Timesheet period",
+    "HSE monthly report"
+  ],
+  "demo": {
+    "company": {
+      "en": "Cedarline Builders (demo)",
+      "ar": "سيدرلاين للمقاولات (تجريبي)"
+    },
+    "sites": [
+      {
+        "code": "SITE12",
+        "en": "Site 12 · Harbor Tower",
+        "ar": "موقع 12 · برج الميناء"
+      },
+      {
+        "code": "SITE20",
+        "en": "Site 20 · Ring Road Bridge",
+        "ar": "موقع 20 · جسر الطريق الدائري"
+      },
+      {
+        "code": "SITE31",
+        "en": "Site 31 · Oakfield School",
+        "ar": "موقع 31 · مدرسة أوكفيلد"
+      },
+      {
+        "code": "YARD",
+        "en": "Equipment yard",
+        "ar": "ساحة المعدات"
+      }
+    ],
+    "positions": [
+      "Foreman",
+      "Mason",
+      "Carpenter"
+    ],
+    "equipment": [
+      "Tower crane",
+      "Concrete pump",
+      "Excavator 20T",
+      "Scaffold set"
+    ],
+    "notes": [
+      "Level 7 slab pour on Thursday.",
+      "Bridge deck formwork.",
+      "Ground works and footings."
+    ],
+    "safety": "Hard hats and harnesses mandatory above 2 m. Toolbox talk 06:30."
+  }
+}
