@@ -4121,7 +4121,7 @@
         <label class="field"><span>${T('demo.f.name')} *</span><input name="name" required maxlength="80" autocomplete="name"></label>
         <label class="field"><span>${T('demo.f.company')} *</span><input name="company" required maxlength="120" autocomplete="organization"></label>
         <label class="field"><span>${T('demo.f.email')} *</span><input name="email" type="email" required maxlength="120" dir="ltr" autocomplete="email"></label>
-        <label class="field"><span>${T('demo.f.phone')}</span><input name="phone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" placeholder="+20 …"></label>
+        <label class="field"><span>${T('demo.f.phone')}</span><input name="phone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" placeholder="+966 …"></label>
         <label class="field"><span>${T('demo.f.team')} *</span>${sel('teamSize', LEAD_TEAM.map((v) => [v, v]))}</label>
         <label class="field"><span>${T('demo.f.industry')} *</span>${sel('industry', C.INDUSTRIES.map((p) => [p.id, L(p.name)]))}</label>
         <label class="field span-all"><span>${T('demo.f.message')}</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>

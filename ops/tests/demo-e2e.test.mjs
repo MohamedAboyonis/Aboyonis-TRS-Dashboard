@@ -12,22 +12,24 @@ import { handleLead } from '../../supabase/functions/_shared/lead.js';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const HTML = readFileSync(OPS_HTML, 'utf8');
+const SHIPPED_CFG = '{"leadUrl": "", "turnstileSiteKey": "", "whatsapp": "+966537081478", "email": "Mohamedaboyonis2025@outlook.com"}';
 const EMPTY_CFG = '{"leadUrl": "", "turnstileSiteKey": "", "whatsapp": "", "email": ""}';
 const LEAD_URL = 'https://lead.example.test/functions/v1/ops-lead';
 const CONFIGS = {
-  '/ops.html': EMPTY_CFG,
+  '/ops.html': SHIPPED_CFG, // the page exactly as published
+  '/empty.html': EMPTY_CFG,
   '/chat.html': JSON.stringify({ whatsapp: '+20 100 000 0000', email: 'sales@example.test' }),
   '/full.html': JSON.stringify({ leadUrl: LEAD_URL, turnstileSiteKey: '1x00000000000000000000AA', anonKey: 'public-anon-key', whatsapp: '+20 100 000 0000' }),
 };
 let browser, server, origin;
 
 before(async () => {
-  assert.ok(HTML.includes(EMPTY_CFG), 'the published page ships with empty demo settings');
+  assert.ok(HTML.includes(SHIPPED_CFG), 'the published page ships with the owner\'s WhatsApp / email and no ops-lead settings');
   server = http.createServer((req, res) => {
     const cfg = CONFIGS[new URL(req.url, 'http://x').pathname];
     if (!cfg) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(HTML.replace(EMPTY_CFG, cfg));
+    res.end(HTML.replace(SHIPPED_CFG, cfg));
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   origin = `http://127.0.0.1:${server.address().port}`;
@@ -111,13 +113,34 @@ describe('public demo', () => {
   });
 
   test('request form without any contact settings: checks the fields and says requests are not set up', async () => {
-    const { ctx, page } = await open();
+    const { ctx, page } = await open('/empty.html');
     await page.click('[data-testid=demo-lead]');
     await page.waitForSelector('[data-testid=demo-form]');
     assert.ok(await page.isVisible('[data-testid=demo-nochannel]'));
     assert.equal(await page.locator('[data-testid=demo-send], [data-testid=demo-wa], [data-testid=demo-mail]').count(), 0);
     await page.click('[data-demo=close]');
     assert.equal(await page.locator('[data-testid=demo-form]').count(), 0);
+    await ctx.close();
+  });
+
+  test('the published page: WhatsApp +966537081478 and the owner email, no server send button, no placeholders', async () => {
+    const { ctx, page, external } = await open();
+    await page.click('[data-testid=demo-lead]');
+    assert.equal(await page.locator('[data-testid=demo-send], [data-testid=demo-captcha], [data-testid=demo-nochannel]').count(), 0);
+    for (const [k, v] of [['name', 'Alex Turner'], ['company', 'Example Drilling Co'], ['email', 'alex@example.test']]) await page.fill(`[name=${k}]`, v);
+    await page.selectOption('[name=teamSize]', '11-50'); await page.selectOption('[name=industry]', 'oil-gas'); await page.check('[name=consent]');
+    await page.click('[data-testid=demo-wa]'); await page.waitForSelector('[data-testid=demo-thanks]');
+    await page.click('[data-demo=close]'); await page.click('[data-testid=demo-lead]');
+    for (const [k, v] of [['name', 'Alex Turner'], ['company', 'Example Drilling Co'], ['email', 'alex@example.test']]) await page.fill(`[name=${k}]`, v);
+    await page.selectOption('[name=teamSize]', '11-50'); await page.selectOption('[name=industry]', 'oil-gas'); await page.check('[name=consent]');
+    await page.click('[data-testid=demo-mail]'); await page.waitForSelector('[data-testid=demo-thanks]');
+    const [wa, mail] = await page.evaluate(() => window.__opened);
+    assert.match(wa, /^https:\/\/wa\.me\/966537081478\?text=/);
+    assert.match(mail, /^mailto:Mohamedaboyonis2025@outlook\.com\?subject=/);
+    assert.deepEqual(external.filter((u) => !u.startsWith('https://fonts.')), []);
+    const demoCfg = HTML.match(/<script type="application\/json" id="demo-config">([^<]*)<\/script>/)[1];
+    assert.doesNotMatch(demoCfg + readFileSync(new URL('../demo/index.html', import.meta.url), 'utf8'), /X{4}|your-product-email|example\.(com|test)/i);
+    assert.doesNotMatch(HTML, /your-product-email|sales@example/);
     await ctx.close();
   });
 

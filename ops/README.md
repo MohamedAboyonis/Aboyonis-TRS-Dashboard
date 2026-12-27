@@ -548,11 +548,11 @@ After sending, a thank-you screen is shown. The page's `<script id="demo-config"
 
 | Setting | Effect when set |
 |---|---|
-| `whatsapp` (`+20 …`) | "WhatsApp" button: opens `wa.me` with a ready message |
+| `whatsapp` (international, e.g. `+966…`) | "WhatsApp" button: opens `wa.me` with a ready message |
 | `email` | "Email" button: opens a ready `mailto:` |
 | `leadUrl` + `turnstileSiteKey` (+ `anonKey`) | "Send request": stores it through the `ops-lead` Edge Function, with a Cloudflare Turnstile check |
 
-All empty (the default) means the form says requests are not set up yet.
+Published with the owner's WhatsApp (`+966537081478`) and email (`Mohamedaboyonis2025@outlook.com`) and no `ops-lead` settings, so requests go by WhatsApp / email only until `ops-lead` is deployed. All empty means the form says requests are not set up yet.
 
 ### Server: `ops-lead` + `ops_leads` (not deployed yet)
 

@@ -732,8 +732,8 @@ html.demo-on .sidebar { top: calc(60px + var(--demo-h)); height: calc(100vh - 60
 <!-- Public demo (ops.html?demo=1) settings. Only public values belong here (never a secret key):
      leadUrl            the ops-lead Edge Function URL (requests are stored only when turnstileSiteKey is also set)
      turnstileSiteKey   Cloudflare Turnstile SITE key (public); its SECRET key is set only on the server
-     whatsapp / email   where "Request the full version" can also send a ready message (empty = button hidden) -->
-<script type="application/json" id="demo-config">{"leadUrl": "", "turnstileSiteKey": "", "whatsapp": "", "email": ""}</script>
+     whatsapp / email   where "Request the full version" sends a ready message (owner's public sales contact; empty = button hidden) -->
+<script type="application/json" id="demo-config">{"leadUrl": "", "turnstileSiteKey": "", "whatsapp": "+966537081478", "email": "Mohamedaboyonis2025@outlook.com"}</script>
 <script id="ops-core">/* =====================================================================================
  * ops-core — pure logic for the Integrated Operations Management System.
  * No DOM access at load time. Loaded by the browser (window.OpsCore) and by Node tests.
@@ -12809,7 +12809,7 @@ return qrcode;
         <label class="field"><span>${T('demo.f.name')} *</span><input name="name" required maxlength="80" autocomplete="name"></label>
         <label class="field"><span>${T('demo.f.company')} *</span><input name="company" required maxlength="120" autocomplete="organization"></label>
         <label class="field"><span>${T('demo.f.email')} *</span><input name="email" type="email" required maxlength="120" dir="ltr" autocomplete="email"></label>
-        <label class="field"><span>${T('demo.f.phone')}</span><input name="phone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" placeholder="+20 …"></label>
+        <label class="field"><span>${T('demo.f.phone')}</span><input name="phone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" placeholder="+966 …"></label>
         <label class="field"><span>${T('demo.f.team')} *</span>${sel('teamSize', LEAD_TEAM.map((v) => [v, v]))}</label>
         <label class="field"><span>${T('demo.f.industry')} *</span>${sel('industry', C.INDUSTRIES.map((p) => [p.id, L(p.name)]))}</label>
         <label class="field span-all"><span>${T('demo.f.message')}</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
