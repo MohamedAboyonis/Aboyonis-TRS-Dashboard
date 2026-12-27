@@ -109,6 +109,7 @@
   // ---------------------------------------------------------------- shell
   function fieldSaved() {
     const n = data().outbox.length, cloud = data().settings.sync.enabled && data().settings.sync.url;
+    if (DEMO) return `<span class="f-saved" role="status" data-testid="f-saved">🧪 ${T('demo.badge')}</span>`; // demo: nothing is saved
     if (!navigator.onLine) return `<span class="f-saved warn" role="status" aria-label="${esc(F('offline.later'))}" data-testid="f-saved">📴 ${F('saved')}</span>`;
     if (n || !cloud) return `<span class="f-saved" role="status" aria-label="${esc(F('saved.label'))}" data-testid="f-saved">💾 ${F('saved')}</span>`;
     return `<span class="f-saved ok" role="status" aria-label="${esc(F('sent.label'))}" data-testid="f-saved">✓ ${F('sent')}</span>`;

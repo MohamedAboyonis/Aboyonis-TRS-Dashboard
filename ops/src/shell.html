@@ -18,6 +18,11 @@
 <div id="toasts" class="toasts no-print" role="status" aria-live="polite"></div>
 <div id="modal-root"></div>
 <noscript>This application requires JavaScript.</noscript>
+<!-- Public demo (ops.html?demo=1) settings. Only public values belong here (never a secret key):
+     leadUrl            the ops-lead Edge Function URL (requests are stored only when turnstileSiteKey is also set)
+     turnstileSiteKey   Cloudflare Turnstile SITE key (public); its SECRET key is set only on the server
+     whatsapp / email   where "Request the full version" can also send a ready message (empty = button hidden) -->
+<script type="application/json" id="demo-config">{"leadUrl": "", "turnstileSiteKey": "", "whatsapp": "", "email": ""}</script>
 <script id="ops-core">/*@CORE*/</script>
 <script id="ops-ui">/*@UI*/</script>
 </body>

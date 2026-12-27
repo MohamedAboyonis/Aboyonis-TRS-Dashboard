@@ -520,6 +520,74 @@ emp/save  emp/delete  job/save  job/delete  ts/set  ts/bulk  lock/add  lock/remo
 - `window.open('https://wa.me/…')` reaches the host's `NewWindowRequested` event. Open it with the default browser or the WhatsApp Desktop app.
 - `window.__ops.store` exposes the store for host-side integration, such as a native file picker for snapshots.
 
+## Public demo and "Request the full version"
+
+**Link:** `…/demo/` or `…/ops.html?demo=1` (e.g. https://mohamedaboyonis.github.io/Aboyonis-TRS-Dashboard/demo/ once merged).
+
+### What the demo does
+
+- Opens straight into **MoTTIS Demo** (Oil & Gas): invented foreign names, no logo image, no real company, client or person.
+- A fixed bar says **«نسخة تجريبية ببيانات وهمية»** / "Demo with invented data".
+- A picker offers **Manager** (office app, admin) or **Technician** (phone app).
+
+### What the demo never does
+
+- **Nothing is saved.** Storage, session and attachments live in memory only. No `localStorage`, `sessionStorage` or IndexedDB is written. A reload starts again from the beginning.
+- **Nothing real is touched.** Data the real app saved in the same browser is not read or changed. No other tab is told anything.
+- **Nothing is sent.** `fetch` is blocked except the request form. There is no cloud sign-in, no sync, no AI and no service worker, and `#connect=` links are ignored.
+
+### "Request the full version"
+
+A fixed button opens a form with these fields:
+
+- name, company, email, phone / WhatsApp, team size, field of work, message;
+- consent;
+- a hidden honeypot field.
+
+After sending, a thank-you screen is shown. The page's `<script id="demo-config">` (in `ops/src/shell.html`) chooses where requests go. Only **public** values belong there:
+
+| Setting | Effect when set |
+|---|---|
+| `whatsapp` (`+20 …`) | "WhatsApp" button: opens `wa.me` with a ready message |
+| `email` | "Email" button: opens a ready `mailto:` |
+| `leadUrl` + `turnstileSiteKey` (+ `anonKey`) | "Send request": stores it through the `ops-lead` Edge Function, with a Cloudflare Turnstile check |
+
+All empty (the default) means the form says requests are not set up yet.
+
+### Server: `ops-lead` + `ops_leads` (not deployed yet)
+
+**Code and migration**
+
+- `supabase/functions/ops-lead/index.ts` + `_shared/lead.js`.
+- Migration `20261227130000_ops_leads.sql` (additive): RLS is on with **no policies**, and anon / authenticated have no rights. Only the owner (dashboard / SQL editor) can read the requests.
+
+**What `ops-lead` checks, in order**
+
+- POST only, body ≤ 8 KB, JSON.
+- Honeypot.
+- ≤ 5 tries an hour per connection (a salted SHA-256 of the address; the address itself is never stored).
+- Field checks and cleaning (`<>` and control characters removed, length limits, spreadsheet-formula guard).
+- Turnstile siteverify.
+- ≤ 3 requests a day per email.
+
+**Fails closed:** without `TURNSTILE_SECRET` and `LEAD_SALT` every request gets 503.
+
+**To deploy (owner)**
+
+1. Create a Turnstile site (Cloudflare) for the Pages domain.
+2. Supabase → Edge Functions → Secrets: `TURNSTILE_SECRET`, `LEAD_SALT` (any long random text).
+3. Apply the migration, then deploy `ops-lead` with **verify_jwt = false**.
+4. Put the public `leadUrl`, `turnstileSiteKey` and `anonKey` (and optionally `whatsapp` / `email`) in `demo-config`, rebuild, commit.
+
+**Read the requests**
+
+```sql
+select created_at, name, company, email, phone, team_size, industry, message, status
+from public.ops_leads order by created_at desc;
+```
+
+Phase 2 (a real 14-day trial in a separate Supabase project) is a design only, in `docs/trial/` (with draft terms and privacy pages).
+
 ## Develop & test
 
 The file is generated, but it is committed so it can be deployed by simply copying it.
