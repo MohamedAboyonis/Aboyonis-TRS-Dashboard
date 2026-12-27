@@ -1,5 +1,6 @@
 // In-memory stand-in for Supabase (auth + the ops_* tables) used by tests and the local mock server.
 import { randomUUID } from 'node:crypto';
+import { inviteHashOf } from '../../supabase/functions/_shared/sync-logic.js';
 
 export function memoryAdapter() {
   const users = new Map(); // id -> {id,email,password}
@@ -13,6 +14,9 @@ export function memoryAdapter() {
   const pins = new Map(); // `${cid}|${emp}` -> row
   const alerts = new Map(); // `${cid}|${id}` -> row
   const alertStates = new Map(); // `${cid}|${id}|${uid}` -> row
+  const invites = new Map(); // code_hash -> row (ops_company_invites)
+  const requests = []; // ops_company_requests
+  const bootLog = []; // ops_bootstrap_log
   let seq = 0;
   const broadcasts = []; // realtime messages the server sent (signals only)
   let broadcastFails = false;
@@ -33,12 +37,33 @@ export function memoryAdapter() {
     broadcasts,
     failBroadcast(v = true) { broadcastFails = v; },
     onBroadcast(fn) { broadcastListeners.push(fn); },
+    // company invite codes / requests / log (owner tools in SQL; here as helpers)
+    async addInvite(code, { maxUses = 1, expiresAt = null, revoked = false } = {}) { const row = { id: randomUUID(), code_hash: await inviteHashOf(code), max_uses: maxUses, uses: 0, expires_at: expiresAt, revoked }; invites.set(row.code_hash, row); return row; },
+    inviteRows: () => [...invites.values()].map((r) => structuredClone(r)),
+    requestRows: () => requests.map((r) => structuredClone(r)),
+    decideRequest(id, approve, overLimit = false) { const r = requests.find((x) => x.id === id && x.status === 'pending'); if (!r) return 'not-pending'; r.status = approve ? 'approved' : 'rejected'; r.over_limit = overLimit; return r.status; },
+    bootLog,
     // --- adapter interface
     async getUser(jwt) { const id = tokens.get(jwt); const u = id && users.get(id); return u ? { id: u.id, email: u.email } : null; },
     async getMember(cid, uid) { return members.find((m) => m.company_id === cid && m.user_id === uid) || null; },
     async getMemberships(uid) { return members.filter((m) => m.user_id === uid).map((m) => ({ ...m, company_name: companies.get(m.company_id)?.name || null })); },
     async getCompany(cid) { return companies.get(cid) || null; },
-    async createCompany(c) { companies.set(c.id, { ...c }); },
+    async createCompany(c) { if (companies.has(c.id)) throw new Error('duplicate key'); companies.set(c.id, { ...c }); },
+    async countCompaniesBy(uid) { return [...companies.values()].filter((c) => c.created_by === uid).length; },
+    async takeInvite(hash, uid) {
+      const r = invites.get(hash);
+      if (!r) return 'invalid';
+      if (r.revoked) return 'revoked';
+      if (r.expires_at && Date.parse(r.expires_at) <= Date.now()) return 'expired';
+      if (r.uses >= r.max_uses) return 'used-up';
+      r.uses += 1; r.last_used_by = uid; return `ok:${r.id}`;
+    },
+    async getCompanyRequest(uid, cid) { const r = requests.find((x) => x.user_id === uid && x.company_id === cid); return r ? structuredClone(r) : null; },
+    async getPendingRequest(uid) { const r = requests.find((x) => x.user_id === uid && x.status === 'pending'); return r ? structuredClone(r) : null; },
+    async putCompanyRequest(row) { if (requests.some((x) => x.user_id === row.user_id && x.company_id === row.company_id)) throw new Error('duplicate key'); const r = { id: randomUUID(), status: 'pending', over_limit: false, ...structuredClone(row), created_at: new Date().toISOString() }; requests.push(r); return { id: r.id }; },
+    async useCompanyRequest(id) { const r = requests.find((x) => x.id === id && x.status === 'approved'); if (r) r.status = 'used'; },
+    async logBootstrap(row) { bootLog.push({ id: bootLog.length + 1, at: new Date().toISOString(), ...structuredClone(row) }); },
+    async countInviteFails(uid, since) { return bootLog.filter((r) => r.user_id === uid && r.outcome === 'refused' && String(r.reason).startsWith('invite-') && r.at >= since).length; },
     async updateCompany(cid, patch) { companies.set(cid, { ...companies.get(cid), ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) }); },
     async upsertMember(m) { const i = members.findIndex((x) => x.company_id === m.company_id && x.user_id === m.user_id); if (i >= 0) members[i] = { ...m }; else members.push({ ...m }); },
     async listMembers(cid) { return members.filter((m) => m.company_id === cid).map((m) => ({ ...m, email: users.get(m.user_id)?.email })); },

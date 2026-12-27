@@ -10,7 +10,9 @@
 //          broadcast(messages) (optional: Supabase Realtime REST; failures never fail a sync)
 //          getPin(cid, empId) · listPins(cid) · putPin(row) · deletePin(cid, empId) · pinAttempt(cid, empId) (fails + 1, returns the row)
 //          pinSession(userId) (a new sign-in session for that account: { access_token, refresh_token, expires_in, user })
-import { planBatch, ROLES, MAX_BATCH, DEPTS, deptOf, viewAction, viewSnapshot, rtMessages, rtRoomsOf, teamsFromEmployees, alertOf, alertSees, alertMessages, ALERT_STATES, ALERT_KEEP_DAYS, periodsFromData, workedCodesOf, PIN_FAILS_MAX, passWeak, normNo, newPin, pinHashOf, pinMatches, pinEmail, randomHex, sameText } from './sync-logic.js';
+//          countCompaniesBy(uid) · takeInvite(hash, uid) · getCompanyRequest(uid, cid) · getPendingRequest(uid) · putCompanyRequest(row)
+//          useCompanyRequest(id) · logBootstrap(row) · countInviteFails(uid, sinceIso)   (new companies; without them none can be made)
+import { planBatch, ROLES, MAX_BATCH, DEPTS, deptOf, viewAction, viewSnapshot, rtMessages, rtRoomsOf, teamsFromEmployees, alertOf, alertSees, alertMessages, ALERT_STATES, ALERT_KEEP_DAYS, periodsFromData, workedCodesOf, PIN_FAILS_MAX, passWeak, normNo, newPin, pinHashOf, pinMatches, pinEmail, randomHex, sameText, MAX_COMPANIES_DEFAULT, INVITE_FAILS_PER_HOUR, inviteNorm, inviteHashOf, BOOT_MESSAGES } from './sync-logic.js';
 
 // The company's field of work (industry pack id) for the ops_companies.industry / sub_industry columns. Only a value
 // that is present and well formed is stored: an older app that sends no industry never overwrites the saved one.
@@ -222,8 +224,59 @@ async function handlePublic(db, body) {
   return json(200, { session, mustChange: !!row.must_change, membership: { ...member, company_name: company.name || null } });
 }
 
+// ---------------------------------------------------------------- creating a company (bootstrap)
+// The caller's own company again (they are its admin): ok as before. A company someone else owns: refused. A new
+// company: needs a company invite code or the owner's approval, and at most maxCompanies per user. Every try is logged.
+const BOOT_ADAPTER = ['countCompaniesBy', 'takeInvite', 'getCompanyRequest', 'getPendingRequest', 'putCompanyRequest', 'useCompanyRequest', 'logBootstrap', 'countInviteFails'];
+async function bootstrap(db, user, body, { maxCompanies = MAX_COMPANIES_DEFAULT, now = () => new Date() } = {}) {
+  const c = body.company || {};
+  const cid = typeof c.id === 'string' ? c.id.slice(0, 80) : '';
+  const log = async (outcome, reason, extra = {}) => { try { if (db.logBootstrap) await db.logBootstrap({ user_id: user.id, email: user.email || null, company_id: cid || null, outcome, reason, ...extra }); } catch { /* the log never blocks the answer */ } };
+  const refuse = async (status, error, extra = {}, logExtra = {}) => {
+    await log('refused', error, logExtra);
+    return json(status, { error, message: BOOT_MESSAGES[error].replace('{max}', String(extra.max ?? '')), ...extra });
+  };
+  if (!cid || !/^[\w-]{2,64}$/.test(cid)) return refuse(400, 'bad-company-id');
+  const existing = await db.getCompany(cid);
+  if (existing) {
+    const m = await db.getMember(cid, user.id);
+    if (m?.role === 'admin') { await log('existing', 'admin'); return json(200, { ok: true, existing: true }); }
+    return refuse(409, 'company-exists');
+  }
+  if (!BOOT_ADAPTER.every((k) => typeof db[k] === 'function')) return refuse(503, 'bootstrap-unavailable');
+  const max = Math.max(0, Number.isFinite(Number(maxCompanies)) ? Math.floor(Number(maxCompanies)) : MAX_COMPANIES_DEFAULT);
+  const owned = await db.countCompaniesBy(user.id);
+  const code = inviteNorm(body.invite);
+  let via = null;
+  if (code) {
+    const since = new Date(now().getTime() - 3600000).toISOString();
+    if ((await db.countInviteFails(user.id, since)) >= INVITE_FAILS_PER_HOUR) return refuse(429, 'too-many-attempts');
+    if (owned >= max) return refuse(403, 'company-limit', { max });
+    const r = String(await db.takeInvite(await inviteHashOf(code), user.id));
+    if (!r.startsWith('ok:')) return refuse(r === 'invalid' ? 403 : 410, `invite-${['revoked', 'expired', 'used-up'].includes(r) ? r : 'invalid'}`);
+    via = { reason: 'invite', invite_id: r.slice(3) || null };
+  } else {
+    const req = await db.getCompanyRequest(user.id, cid);
+    if (owned >= max && !(req?.status === 'approved' && req.over_limit)) return refuse(403, 'company-limit', { max }, req ? { request_id: req.id } : {});
+    if (req?.status === 'approved') via = { reason: 'approved', request_id: req.id };
+    else if (req?.status === 'rejected') return refuse(403, 'approval-rejected', {}, { request_id: req.id });
+    else if (req?.status === 'pending') return refuse(403, 'approval-pending', { requestId: req.id }, { request_id: req.id });
+    else {
+      const other = await db.getPendingRequest(user.id); // one open request per user: no flood of requests
+      if (other) return refuse(403, 'approval-pending', { requestId: other.id, companyId: other.company_id }, { request_id: other.id });
+      const row = await db.putCompanyRequest({ user_id: user.id, email: user.email || null, company_id: cid, company_name: c.name && typeof c.name === 'object' ? c.name : {} });
+      return refuse(403, 'approval-pending', { requestId: row?.id || null }, { request_id: row?.id || null });
+    }
+  }
+  await db.createCompany({ id: cid, name: c.name || {}, ...industryCols(c), settings: { techWindowDays: c.settings?.techWindowDays ?? 2 }, created_by: user.id });
+  await db.upsertMember({ company_id: cid, user_id: user.id, role: 'admin', dept: 'mgmt', emp_id: null, display_name: body.displayName || user.email, email: user.email });
+  if (via.request_id) await db.useCompanyRequest(via.request_id);
+  await log('created', via.reason, via.invite_id ? { invite_id: via.invite_id } : { request_id: via.request_id });
+  return json(200, { ok: true });
+}
+
 // ---------------------------------------------------------------- ops-admin
-export async function handleAdmin(db, req) {
+export async function handleAdmin(db, req, opts = {}) {
   if (req.method === 'POST') {
     const peek = await readBody(req.clone());
     if (peek && PUBLIC_ADMIN.has(peek.action)) return handlePublic(db, peek);
@@ -235,18 +288,7 @@ export async function handleAdmin(db, req) {
   switch (body.action) {
     case 'me':
       return json(200, { user: { id: user.id, email: user.email }, memberships: await db.getMemberships(user.id) });
-    case 'bootstrap': {
-      const c = body.company || {};
-      if (!c.id || !/^[\w-]{2,64}$/.test(c.id)) return json(400, { error: 'bad-company-id' });
-      const existing = await db.getCompany(c.id);
-      if (existing) {
-        const m = await db.getMember(c.id, user.id);
-        return m?.role === 'admin' ? json(200, { ok: true, existing: true }) : json(409, { error: 'company-exists' });
-      }
-      await db.createCompany({ id: c.id, name: c.name || {}, ...industryCols(c), settings: { techWindowDays: c.settings?.techWindowDays ?? 2 }, created_by: user.id });
-      await db.upsertMember({ company_id: c.id, user_id: user.id, role: 'admin', dept: 'mgmt', emp_id: null, display_name: body.displayName || user.email, email: user.email });
-      return json(200, { ok: true });
-    }
+    case 'bootstrap': return bootstrap(db, user, body, opts);
     case 'members': {
       if (!(await requireAdmin(body.companyId))) return json(403, { error: 'forbidden' });
       const pins = (await db.listPins(body.companyId)).map((r) => ({ empId: r.emp_id, userId: r.user_id, mustChange: !!r.must_change, locked: r.fails >= PIN_FAILS_MAX }));

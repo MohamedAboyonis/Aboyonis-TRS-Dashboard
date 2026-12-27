@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased: who may create a company
+
+- **New cloud companies need a company invite code or the platform owner's approval.**
+  - The cloud setup card has a "Company invite code" field.
+  - Without a code, the try becomes a request to the owner, and the app says so.
+- **Limit:** one company per account (`OPS_MAX_COMPANIES_PER_USER`, default 1). The owner can approve one more for an account.
+- **Clear refusals** in Arabic and English: wrong, cancelled, expired or used-up code; limit reached; request pending or refused; too many wrong codes (10 an hour); company exists; server not ready.
+- **Every try is logged** in `ops_bootstrap_log`: who, which company, outcome, reason. Codes and passwords are never logged.
+- **Existing companies are unchanged:** their admin reconnects as before, without a code.
+- **Server:**
+  - Migration `20261227120000_ops_bootstrap_gate.sql` (additive): `ops_company_invites` (SHA-256 of the code only), `ops_company_requests`, `ops_bootstrap_log`.
+  - RLS is on with no policies, so devices can read none of these tables.
+  - Owner functions `ops_invite_new`, `ops_request_decide`; atomic `ops_invite_take`.
+  - No existing table, row or policy changes.
+  - `ops-admin` refuses new companies (and only new ones) until the migration is applied.
+- **Tests:**
+  - `ops/tests/bootstrap-gate.test.mjs`: every path on the real handler, plus the SQL on Postgres. Covers RLS for anon / authenticated, hashing, atomic use and a parallel race.
+  - `ops/tests/bootstrap-e2e.test.mjs`: the app's field and messages.
+
 ## Unreleased: industry packs (multi-industry platform) and the MoTTIS site
 
 - **Industry packs** (`ops/src/industries/*.json`, inlined by `ops/build.mjs`): one shared core, one JSON file per field of work. Four packs:

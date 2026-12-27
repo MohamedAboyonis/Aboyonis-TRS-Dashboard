@@ -53,6 +53,23 @@ export function pgAdapter(env = Deno.env) {
       const ss = data.session;
       return { access_token: ss.access_token, refresh_token: ss.refresh_token, token_type: 'bearer', expires_in: ss.expires_in, user: { id: ss.user.id, email: ss.user.email } };
     },
+    // new companies (migration 20261227120000_ops_bootstrap_gate.sql)
+    async countCompaniesBy(uid) {
+      const { count, error } = await sb.from('ops_companies').select('id', { count: 'exact', head: true }).eq('created_by', uid);
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
+    takeInvite: async (hash, uid) => must(await sb.rpc('ops_invite_take', { p_hash: hash, p_user: uid })),
+    getCompanyRequest: async (uid, cid) => must(await sb.from('ops_company_requests').select('*').eq('user_id', uid).eq('company_id', cid).maybeSingle()),
+    getPendingRequest: async (uid) => (must(await sb.from('ops_company_requests').select('*').eq('user_id', uid).eq('status', 'pending').order('created_at').limit(1)) || [])[0] || null,
+    putCompanyRequest: async (row) => must(await sb.from('ops_company_requests').insert(row).select('id').single()),
+    useCompanyRequest: async (id) => must(await sb.from('ops_company_requests').update({ status: 'used', used_at: new Date().toISOString() }).eq('id', id).eq('status', 'approved')),
+    logBootstrap: async (row) => must(await sb.from('ops_bootstrap_log').insert(row)),
+    async countInviteFails(uid, since) {
+      const { count, error } = await sb.from('ops_bootstrap_log').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('outcome', 'refused').like('reason', 'invite-%').gte('at', since);
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
     getLocks: async (cid) => (must(await sb.from('ops_locks').select('from_date,to_date').eq('company_id', cid)) || []).map((l) => ({ from: l.from_date, to: l.to_date })),
     setLocks: async (cid, locks) => must(await sb.rpc('ops_set_locks', { p_company: cid, p_locks: locks })),
     insertActions: async (cid, rows) => must(await sb.rpc('ops_insert_actions', { p_company: cid, p_rows: rows })),

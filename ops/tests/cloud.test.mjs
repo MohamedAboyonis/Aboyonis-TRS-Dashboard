@@ -73,13 +73,14 @@ describe('Batch planning with locks', () => {
 // ---------- Edge Function handlers on an in-memory database ----------
 async function setup() {
   const db = memoryAdapter();
+  await db.addInvite('TEST-0000-0000-0001', { maxUses: 1000 });
   const admin = db.addUser('admin@example.test', 'secret1');
   const call = async (fn, token, body, method = 'POST') => {
     const req = new Request(`http://edge.test/functions/v1/${fn}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), Origin: 'null' }, body: method === 'POST' ? JSON.stringify(body) : undefined });
     const res = await (fn === 'ops-sync' ? handleSync : handleAdmin)(db, req, { now: () => new Date(`${TODAY}T09:00:00Z`) });
     return { status: res.status, headers: res.headers, body: res.status === 204 ? null : await res.json() };
   };
-  const boot = await call('ops-admin', admin.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'Test Co', ar: 'شركة اختبار' }, settings: { techWindowDays: 2 } } });
+  const boot = await call('ops-admin', admin.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'Test Co', ar: 'شركة اختبار' }, settings: { techWindowDays: 2 } }, invite: 'TEST-0000-0000-0001' });
   assert.equal(boot.status, 200, JSON.stringify(boot.body));
   return { db, admin, call };
 }
@@ -99,7 +100,7 @@ describe('ops-admin function', () => {
     const me = await call('ops-admin', admin.token, { action: 'me' });
     assert.deepEqual(me.body.memberships.map((m) => [m.company_id, m.role]), [['co_demo', 'admin']]);
     const other = db.addUser('mallory@evil.test', 'pw');
-    assert.equal((await call('ops-admin', other.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'x' } } })).status, 409);
+    assert.equal((await call('ops-admin', other.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'x' } }, invite: 'TEST-0000-0000-0001' })).status, 409);
   });
   test('admin invites users with roles; non-admins cannot invite', async () => {
     const { db, admin, call } = await setup();
