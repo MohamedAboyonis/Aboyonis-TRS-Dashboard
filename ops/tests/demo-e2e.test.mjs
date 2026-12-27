@@ -200,6 +200,58 @@ describe('public demo', () => {
     await ctx.close();
   });
 
+  test('audit: every office and technician page, with a real cloud connection saved in this browser: no request to Supabase, no WebSocket, no real data', async () => {
+    const SB = 'https://abcdefghijklmnop.supabase.co';
+    const { ctx, page } = await open('/chat.html', '');
+    await page.waitForSelector('#app *');
+    // the real app on this browser is connected to a Supabase project and signed in
+    await page.evaluate((url) => {
+      window.__ops.store.dispatch({ type: 'prefs/set', payload: { cloud: { url, anonKey: 'anon-key-of-real-project' } } });
+      localStorage.setItem('ops:auth', JSON.stringify({ access_token: 'real-token', refresh_token: 'r', expires_at: Date.now() + 3600e3, user: { id: 'u1', email: 'owner@example.test' } }));
+    }, SB);
+    await ctx.addInitScript(() => {
+      window.__ws = []; const W = window.WebSocket; window.WebSocket = function (u, p) { window.__ws.push(String(u)); return new W(u, p); };
+      window.__fetches = []; const f = window.fetch; window.fetch = function (i, o) { window.__fetches.push(String(i?.url || i)); return f.call(this, i, o); };
+    });
+    const all = []; page.on('request', (r) => all.push(r.url()));
+    await page.goto(`${origin}/chat.html?demo=1`);
+    await page.waitForSelector('[data-testid=demo-role]');
+    await page.click('[data-testid=demo-mgmt]');
+    await page.waitForSelector('.topbar');
+    const pages = await page.evaluate(() => [...document.querySelectorAll('.sidebar a[href^="#/m/"]')].map((a) => a.getAttribute('href')));
+    assert.ok(pages.length >= 15, `office pages found: ${pages.length}`);
+    const seen = [];
+    for (const h of pages) { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(120); seen.push(await page.textContent('#app')); }
+    await page.reload(); await page.waitForSelector('[data-testid=demo-role]');
+    await page.click('[data-testid=demo-tech]'); await page.waitForSelector('.field-top');
+    for (const h of ['#/t/home', '#/t/job', '#/t/days', '#/t/leave', '#/t/certs', '#/t/help', '#/t/pay']) { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(120); seen.push(await page.textContent('#app')); }
+    // the request form with WhatsApp / email only (no ops-lead yet): no network call at all
+    await page.click('[data-testid=demo-lead]');
+    for (const [k, v] of [['name', 'Alex Turner'], ['company', 'Example Drilling Co'], ['email', 'alex@example.test']]) await page.fill(`[name=${k}]`, v);
+    await page.selectOption('[name=teamSize]', '1-10'); await page.selectOption('[name=industry]', 'oil-gas'); await page.check('[name=consent]');
+    assert.equal(await page.locator('[data-testid=demo-send], [data-testid=demo-captcha]').count(), 0, 'no server send button without ops-lead settings');
+    await page.click('[data-testid=demo-mail]'); await page.waitForSelector('[data-testid=demo-thanks]');
+    const fetches = await page.evaluate(() => window.__fetches), ws = await page.evaluate(() => window.__ws);
+    assert.deepEqual(all.filter((u) => /supabase/i.test(u)), [], 'no request to Supabase');
+    assert.deepEqual(all.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('https://fonts.')), [], 'nothing leaves the page but web fonts');
+    assert.deepEqual(fetches, [], 'the demo made no fetch call at all');
+    assert.deepEqual(ws, [], 'no WebSocket (no Realtime)');
+    // only invented data on screen: no real token, no real project, no placeholder employee names
+    const text = seen.join('\n');
+    assert.doesNotMatch(text, /real-token|anon-key-of-real-project|abcdefghijklmnop|owner@example\.test/);
+    assert.match(text, /MoTTIS Demo/);
+    // and the real app's connection is still there for the real app
+    assert.ok(await page.evaluate(() => localStorage.getItem('ops:auth')));
+    await ctx.close();
+  });
+
+  test('the shipped page has no real company names or secrets', async () => {
+    assert.doesNotMatch(HTML, /\b(NESR|SAPESCO|ARAMCO|KHAFJI|JBFS|JPFS)\b/i);
+    assert.doesNotMatch(HTML, /service_role\s*[:=]|sk-ant-[\w-]{20,}|eyJhbGciOiJIUzI1Ni[\w-]*\.[\w-]+\.[\w-]+/);
+    assert.doesNotMatch(HTML, /[a-z0-9]{20}\.supabase\.co/, 'no real Supabase project address is built into the page (only the "xxxx" example)');
+    assert.doesNotMatch(HTML, /rdrxqkakbezpxvbjhxie/);
+  });
+
   test('without ?demo=1 the normal app is unchanged (no demo bar, data saved as before)', async () => {
     const { ctx, page } = await open('/ops.html', '');
     await page.waitForSelector('#app *');
