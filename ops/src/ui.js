@@ -195,7 +195,7 @@
   // ---------------------------------------------------------------- routing
   const MGMT = [['dashboard', '📊'], ['smart', '✨'], ['notif', '🔔'], ['wbs', '🗂'], ['pob', '👷'], ['timesheet', '🗓'], ['approvals', '📝'], ['summary', '🧾'], ['analytics', '📈'], ['people', '👥'], ['crew', '🪪'], ['clients', '🤝'], ['finance', '💰'], ['payroll', '💵'], ['whatsapp', '💬'], ['io', '⇅'], ['equipment', '🧰'], ['workshop', '🛠'], ['hse', '🦺'], ['settings', '⚙']];
   const TECH = [['home'], ['job'], ['days'], ['leave'], ['certs'], ['help'], ['pay']]; // technician app pages (field.js)
-  const myPages = () => MGMT.filter(([p]) => C.pageAllowed(dept(), p));
+  const myPages = () => MGMT.filter(([p]) => C.pageAllowed(dept(), p) && C.pageInIndustry(co(), p)); // the company's field may hide pages (menu only; the server checks rights)
   const homePage = () => (myPages().find(([p]) => p !== 'notif') || myPages()[0])[0];
   const route = () => { const m = /^#\/(m|t)\/([\w-]+)/.exec(location.hash); return m ? { area: m[1], page: m[2] } : { area: '', page: '' }; };
   function guard() {
@@ -235,6 +235,7 @@
     try {
       if (session?.role === 'tech' && !me()) setSession(null);
       if (session && Cloud.cfg() && !session.cloud) setSession(null); // cloud devices sign in with server accounts only
+      C.useIndustry(co()); // the company's field words (Oil & Gas = the app's own words)
       applyChrome();
       if (!guard()) return;
       const c = capture();
@@ -323,10 +324,10 @@
     const mg = isMgmt();
     const pages = mg ? myPages() : TECH;
     const roleLabel = mg ? `${dept() === 'mgmt' ? T('role.mgmt') : T(`dept.${dept()}`)}${session.name && session.name !== T(`dept.${dept()}`) ? ` · ${esc(session.name)}` : ''}` : `${T('role.tech')} · ${esc(me()?.empNo)}`;
-    const view = mg ? mgmtPage(r.page) : techPage(r.page);
+    const view = mg ? `${needIndustry() ? industryPicker() : ""}${mgmtPage(r.page)}` : techPage(r.page);
     const nfN = mg ? nfUnread().length : 0;
     const link = ([p, ico]) => `<a class="nav-link" href="#/${mg ? 'm' : 't'}/${p}" ${r.page === p ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span> ${T(`nav.${p}`)}${p === 'notif' && nfN ? ` <span class="badge bad nav-n" data-testid="nav-notif-n">${nfN > 99 ? '99+' : nfN}</span>` : ''}</a>`;
-    const bottom = mg ? (dept() === 'mgmt' ? ['dashboard', 'wbs', 'timesheet', 'whatsapp'].map((n) => MGMT.find(([p]) => p === n)) : pages.slice(0, 4)) : TECH;
+    const bottom = mg ? (dept() === 'mgmt' ? ['dashboard', 'wbs', 'timesheet', 'whatsapp'].map((n) => MGMT.find(([p]) => p === n)).filter(([p]) => pages.some(([q]) => q === p)) : pages.slice(0, 4)) : TECH;
     const navS = (p) => { const k = `nav.s.${p}`, v = T(k); return v === k ? T(`nav.${p}`) : v; };
     return `<div class="app ${ui.drawer ? 'drawer-open' : ''}" data-view="${mg ? 'mgmt' : 'tech'}">
       <header class="topbar" data-slot="topbar">
@@ -2264,6 +2265,46 @@
       id: prev.find((x) => x.code === code)?.id || `st_${code.toLowerCase().replace(/\W+/g, '')}`, code, name: { en: en || code, ar: ar || en || code }, kind: kind || 'Site', group: group || kind || 'Site', country: (country || co().homeCountry || 'SA').toUpperCase(),
     }));
   }
+  // ---------------------------------------------------------------- field of work (industry packs)
+  const IND_TERMS = ['rig', 'wbs', 'pob', 'job', 'crew', 'client'];
+  /** First screen for the admin of a new company: pick the field of work. Companies saved before packs never see it. */
+  const needIndustry = () => isAdmin() && co().industryPending === true;
+  function industryPicker() {
+    return `<section class="card stack ind-pick" data-testid="ind-pick"><h2>🧭 ${T('ind.pickTitle')}</h2><p class="muted">${T('ind.pickBody')}</p>
+      <div class="ind-cards">${C.INDUSTRIES.map((p) => `<article class="ind-card" data-testid="ind-card-${esc(p.id)}"><div class="ind-ico" aria-hidden="true">${esc(p.icon || '•')}</div>
+        <h3>${esc(L(p.name))}</h3><p class="small muted">${esc(L(p.desc))}</p>
+        ${(p.subIndustries || []).length ? `<label class="field"><span>${T('ind.sub')}</span><select id="ind-sub-${esc(p.id)}">${opt('', T('ind.subNone'), '')}${p.subIndustries.map((x) => opt(x.id, L(x.name), '')).join('')}</select></label>` : ''}
+        <button class="btn primary" data-action="ind-pick" data-id="${esc(p.id)}" data-testid="ind-pick-${esc(p.id)}">${T('ind.pickBtn')}</button></article>`).join('')}</div>
+      <div><button class="btn ghost sm" data-action="ind-later" data-testid="ind-later">${T('ind.later')}</button></div></section>`;
+  }
+  /** Settings › Field of work: field, speciality, menu pages, words (admin edits; others read). */
+  function industryCard() {
+    const c = co(), id = C.industryOf(c), pack = C.industryPack(c), ro = !isAdmin(), dis = ro ? 'disabled' : '';
+    const shown = C.industryPages(c), custom = c.custom?.terms || {};
+    const word = (k, lg, n) => pack.terms?.[k]?.[lg]?.[n] || '';
+    const pages = MGMT.map(([p]) => p).filter((p) => !['dashboard', 'notif', 'settings'].includes(p));
+    const needsReview = Object.keys(pack.defaults?.review || {}).length || (pack.subIndustries || []).some((x) => x.review);
+    return `<section class="card stack" data-testid="ind-card"><h2>🏭 ${T('ind.title')}</h2><p class="small muted">${T('ind.help')}</p>
+      <div class="grid2"><label class="field"><span>${T('ind.field')}</span><select id="ind-field" data-testid="ind-field" ${dis}>${C.INDUSTRIES.map((p) => opt(p.id, `${p.icon || ''} ${L(p.name)}`, id)).join('')}</select></label>
+        <label class="field"><span>${T('ind.sub')}</span><select id="ind-subsel" data-testid="ind-subsel" ${dis}>${opt('', T('ind.subNone'), c.subIndustry || '')}${(pack.subIndustries || []).map((x) => opt(x.id, L(x.name), c.subIndustry || '')).join('')}</select></label></div>
+      ${needsReview ? `<p class="badge warn" data-testid="ind-review">⚠ ${T('ind.review')}</p>` : ''}
+      <details><summary><b>${T('ind.modules')}</b></summary><p class="small muted">${T('ind.modulesHelp')}</p>
+        <div class="bonus-grid">${pages.map((p) => `<label class="chk"><input type="checkbox" data-ind-mod="${esc(p)}" ${shown.has(p) ? 'checked' : ''} ${dis}> ${T(`nav.${p}`)}</label>`).join('')}</div></details>
+      <details><summary><b>${T('ind.terms')}</b></summary><p class="small muted">${T('ind.termsHelp')}</p>
+        <div class="table-wrap"><table><thead><tr><th></th><th>EN · ${T('ind.one')}</th><th>EN · ${T('ind.many')}</th><th>AR · ${T('ind.one')}</th><th>AR · ${T('ind.many')}</th></tr></thead><tbody>
+        ${IND_TERMS.map((k) => `<tr><td>${T(`ind.t.${k}`)}</td>${[['en', 'one'], ['en', 'many'], ['ar', 'one'], ['ar', 'many']].map(([lg, n]) => `<td><input data-ind-term="${k}.${lg}.${n}" ${lg === 'ar' ? 'dir="rtl"' : 'dir="ltr"'} value="${esc(custom[k]?.[lg]?.[n] || '')}" placeholder="${esc(word(k, lg, n))}" maxlength="40" ${dis}></td>`).join('')}</tr>`).join('')}
+        </tbody></table></div></details>
+      ${isAdmin() ? `<div class="row"><button class="btn primary" data-action="ind-save" data-testid="ind-save">${T('ind.save')}</button>
+        ${c.id === 'co_demo' ? `<button class="btn" data-action="ind-demo" data-testid="ind-demo" title="${esc(T('ind.demoHelp'))}">🎬 ${T('ind.demo')}</button>` : ''}</div>` : ''}
+    </section>`;
+  }
+  /** Save the company with these field settings (and keep an open Settings draft in step). */
+  function saveIndustry(next) {
+    const r = act('company/save', next);
+    if (r.ok && ui.coDraft) Object.assign(ui.coDraft, { industry: next.industry, subIndustry: next.subIndustry, custom: C.clone(next.custom), lists: { ...ui.coDraft.lists, ...C.clone(next.lists) }, tagline: C.clone(next.tagline) });
+    return r;
+  }
+
   function viewSettings() {
     const c = co(), dr = draft(), d = data();
     const ro = !isAdmin();
@@ -2274,6 +2315,7 @@
       ${isAdmin() ? `<section class="card"><div class="card-head"><h2>🏢 ${T('set.profiles')}</h2><button class="btn" data-action="co-new">＋ ${T('set.newProfile')}</button></div>
         <div class="table-wrap"><table><tbody>${profiles.map((p) => `<tr><td><span class="logo-plate" style="width:28px;height:28px"><img src="${esc(C.Brand.logoSrc(p, lang()))}" alt=""></span></td><td><b>${esc(C.L(p.name, lang()))}</b> <span class="small muted">${esc(C.L(p.name, lang() === 'ar' ? 'en' : 'ar'))}</span></td>
           <td>${p.id === c.id ? `<span class="badge good">✓</span>` : `<button class="btn sm" data-action="co-activate" data-id="${esc(p.id)}">${T('set.activate')}</button> <button class="btn sm danger" data-action="co-delete" data-id="${esc(p.id)}">${T('ui.delete')}</button>`}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+      ${industryCard()}
       ${isAdmin() ? `<section class="card stack" data-testid="reset-card"><h2>🧹 ${T('reset.title')}</h2><p class="small muted">${T('reset.body')}</p>
         <div><button class="btn danger" data-action="start-empty" data-testid="start-empty">${T('reset.btn')}</button></div></section>` : ''}
       <section class="card stack"><h2>🎨 ${T('set.company')}</h2>
@@ -3374,12 +3416,14 @@
     // settings
     'start-empty': () => {
       if (!isAdmin() || !confirm(T('reset.confirm'))) return;
-      store.reset(C.emptyState(st().prefs));
+      const fresh = C.emptyState(st().prefs);
+      fresh.companies[fresh.activeId].industryPending = true; // the first admin picks the field of work
+      store.reset(fresh);
       H.logout();
       toast(T('reset.done'));
     },
     'co-new': () => {
-      const c = C.defaultCompany({ name: { en: 'New Company', ar: 'شركة جديدة' } });
+      const c = { ...C.defaultCompany({ name: { en: 'New Company', ar: 'شركة جديدة' } }), industryPending: true };
       act('company/save', c); act('company/activate', { id: c.id }); ui.coDraft = null; location.hash = '#/m/settings';
     },
     'co-activate': (el) => { act('company/activate', { id: el.dataset.id }); ui.coDraft = null; },
@@ -3442,6 +3486,41 @@
     },
     'combo-add': () => { draft().lists.combos.push({ status: 'P', allowances: [], symbol: '' }); render(); },
     'combo-del': (el) => { draft().lists.combos.splice(Number(el.dataset.i), 1); render(); },
+    'ind-pick': (el) => {
+      if (!isAdmin()) return;
+      const id = el.dataset.id, sub = $(`#ind-sub-${CSS.escape(id)}`)?.value || '';
+      const next = C.applyIndustry(co(), id, { sub, fresh: C.companyIsEmpty(co(), data()) });
+      delete next.industryPending;
+      if (saveIndustry(next).ok) { toast(`✓ ${T('ind.saved')}`); location.hash = `#/m/${homePage()}`; render(); }
+    },
+    'ind-later': () => { if (!isAdmin()) return; const next = { ...co() }; delete next.industryPending; act('company/save', next); render(); },
+    'ind-save': () => {
+      if (!isAdmin()) return;
+      const c = co(), id = $('#ind-field').value, changed = id !== C.industryOf(c);
+      if (changed && !confirm(T('ind.changeWarn', { to: L(C.industryById(id).name) }))) return;
+      let next = changed ? C.applyIndustry(c, id, { sub: '', fresh: false }) : C.clone(c);
+      const pack = C.industryById(id);
+      next.subIndustry = changed ? '' : (pack.subIndustries || []).some((x) => x.id === $('#ind-subsel').value) ? $('#ind-subsel').value : '';
+      if (!changed && next.subIndustry && next.subIndustry !== (c.subIndustry || '')) next = { ...C.applyIndustry(next, id, { sub: next.subIndustry, fresh: false }) };
+      const modules = {};
+      if (!changed) {
+        const base = new Set(pack.modules || []);
+        document.querySelectorAll('[data-ind-mod]').forEach((x) => { const pg = x.dataset.indMod; if (x.checked !== base.has(pg)) modules[pg] = x.checked; });
+      }
+      const terms = {};
+      document.querySelectorAll('[data-ind-term]').forEach((x) => { const v = x.value.trim(); if (!v) return; const [k, lg, n] = x.dataset.indTerm.split('.'); ((terms[k] ??= {})[lg] ??= {})[n] = v.slice(0, 40); });
+      next.industry = id; next.custom = { ...(next.custom || {}), modules: changed ? (c.custom?.modules || {}) : modules, terms };
+      delete next.industryPending;
+      if (saveIndustry(next).ok) { toast(`✓ ${T('ind.saved')}`); render(); }
+    },
+    'ind-demo': () => {
+      if (!isAdmin() || co().id !== 'co_demo') return;
+      const id = $('#ind-field').value;
+      if (!confirm(T('ind.demoConfirm', { to: L(C.industryById(id).name) }))) return;
+      const demo = C.migrate(C.seedIndustry(id)), keep = st();
+      store.reset({ ...keep, companies: { ...keep.companies, co_demo: demo.companies.co_demo }, data: { ...keep.data, co_demo: demo.data.co_demo }, activeId: 'co_demo' });
+      ui.coDraft = null; H.logout();
+    },
     'save-company': () => {
       const problems = C.checkScheme(draft());
       if (problems.length) { render(); return toast(`⚠ ${problems.join(' · ')}`, 'bad'); }

@@ -5,6 +5,14 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 export function pgAdapter(env = Deno.env) {
   const sb = createClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
   const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  async function withoutIndustryIfMissing(row, run) {
+    const r = await run(row);
+    if (r.error && ('industry' in row || 'sub_industry' in row) && /industry/.test(r.error.message || '')) {
+      const { industry: _i, sub_industry: _s, ...rest } = row;
+      return must(await run(rest));
+    }
+    return must(r);
+  }
   return {
     async getUser(jwt) {
       const { data, error } = await sb.auth.getUser(jwt);
@@ -14,8 +22,10 @@ export function pgAdapter(env = Deno.env) {
     getMemberships: async (uid) => (must(await sb.from('ops_members').select('*, ops_companies(name)').eq('user_id', uid)) || [])
       .map(({ ops_companies, ...m }) => ({ ...m, company_name: ops_companies?.name ?? null })),
     getCompany: async (cid) => must(await sb.from('ops_companies').select('*').eq('id', cid).maybeSingle()),
-    createCompany: async (c) => must(await sb.from('ops_companies').insert(c)),
-    updateCompany: async (cid, patch) => must(await sb.from('ops_companies').update(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined))).eq('id', cid)),
+    // industry / sub_industry come with migration 20261226120000_ops_industry.sql; before it is applied, a write that
+    // names them is retried without them (so new functions never break company saves on an older database).
+    createCompany: async (c) => withoutIndustryIfMissing(c, (row) => sb.from('ops_companies').insert(row)),
+    updateCompany: async (cid, patch) => withoutIndustryIfMissing(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)), (row) => sb.from('ops_companies').update(row).eq('id', cid)),
     upsertMember: async (m) => must(await sb.from('ops_members').upsert(m, { onConflict: 'company_id,user_id' })),
     listMembers: async (cid) => must(await sb.from('ops_members').select('*').eq('company_id', cid).order('created_at')),
     removeMember: async (cid, uid) => must(await sb.from('ops_members').delete().eq('company_id', cid).eq('user_id', uid)),

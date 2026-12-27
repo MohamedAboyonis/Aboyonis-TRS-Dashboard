@@ -702,6 +702,13 @@ tr.nf-hl td { background: color-mix(in srgb, #f59e0b 22%, transparent) !importan
 [data-theme=dark] .nf-kpi.warn .kpi-value { color: #fbbf24; }
 [data-theme=dark] .nf-kpi.bad .kpi-value { color: #f87171; }
 @media (max-width: 640px) { .nf-day .grow { flex-basis: 100%; } }
+
+/* field of work (industry packs) */
+.ind-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ind-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-raised); }
+.ind-card h3 { margin: 0; font-size: 1.05rem; }
+.ind-card p { margin: 0; flex: 1; }
+.ind-ico { font-size: 2rem; line-height: 1; }
 </style>
 </head>
 <body>
@@ -1242,8 +1249,118 @@ const OpsCore = (() => {
     'al.k.hse': 'السلامة', 'al.hseOverdue': '{ref}: الإجراء التصحيحي "{text}" كان موعده {date} (متأخر {n} يوم)', 'al.hseOpen': '{ref}: بلاغ سلامة بتاريخ {date} بانتظار المراجعة',
     'sm.shiftHours': 'طول الوردية لحساب ساعات العمل (ساعات)',
   });
+  // industry packs: onboarding and settings
+  Object.assign(I18N.en, {
+    'ind.pickTitle': 'What does your company do?', 'ind.pickBody': 'Choose your field. The app uses its words, menu and starting lists. You can change everything later in Settings.',
+    'ind.pickBtn': 'Use this field', 'ind.later': 'Decide later (Oil & Gas words for now)', 'ind.sub': 'Speciality (optional)', 'ind.subNone': '— none —',
+    'ind.title': 'Field of work (industry)', 'ind.help': 'Words, menu pages and starting lists follow the field. Data is never deleted: changing the field later only adds lists and changes words.',
+    'ind.field': 'Field', 'ind.save': 'Save field settings', 'ind.saved': 'Field settings saved',
+    'ind.changeWarn': 'Change the field to "{to}"?\n\nWords and menu pages will change and the new field\'s lists will be added. No job, person, timesheet or record is deleted. You can switch back at any time.',
+    'ind.modules': 'Menu pages', 'ind.modulesHelp': 'Hidden pages leave the menu only. Their data stays, and server permissions do not change. Dashboard, Notifications and Settings are always shown.',
+    'ind.terms': 'Words', 'ind.termsHelp': 'Leave a box empty to keep the field\'s word.', 'ind.one': 'one', 'ind.many': 'many',
+    'ind.t.rig': 'Rig / site', 'ind.t.wbs': 'WBS (job code)', 'ind.t.pob': 'POB (people on site)', 'ind.t.job': 'Job', 'ind.t.crew': 'Crew', 'ind.t.client': 'Client',
+    'ind.review': 'Starting lists for this field are a draft: review them with someone from the field before relying on them.',
+    'ind.demo': 'Show demo data for this field', 'ind.demoHelp': 'Only for the demo company: replaces its demo data with fictional data for the field.', 'ind.demoConfirm': 'Replace the demo company\'s data with demo data for "{to}"?',
+    'ind.lists': 'Starting lists', 'ind.listsHelp': 'Added for this field: skills, certificates, toolbox talks and size / priority values.',
+  });
+  Object.assign(I18N.ar, {
+    'ind.pickTitle': 'ما مجال عمل شركتك؟', 'ind.pickBody': 'اختر مجالك. يستخدم التطبيق مصطلحاته وقائمته وقوائمه الأولية، ويمكنك تعديل كل شيء لاحقًا من الإعدادات.',
+    'ind.pickBtn': 'اختيار هذا المجال', 'ind.later': 'لاحقًا (مصطلحات النفط والغاز حاليًا)', 'ind.sub': 'التخصص (اختياري)', 'ind.subNone': '— بدون —',
+    'ind.title': 'مجال العمل', 'ind.help': 'المصطلحات وصفحات القائمة والقوائم الأولية تتبع المجال. لا تُحذف أي بيانات: تغيير المجال لاحقًا يضيف قوائم ويغيّر المصطلحات فقط.',
+    'ind.field': 'المجال', 'ind.save': 'حفظ إعدادات المجال', 'ind.saved': 'تم حفظ إعدادات المجال',
+    'ind.changeWarn': 'تغيير المجال إلى «{to}»؟\n\nستتغير المصطلحات وصفحات القائمة وتُضاف قوائم المجال الجديد. لن تُحذف أي مهمة أو موظف أو دوام أو سجل، ويمكنك الرجوع في أي وقت.',
+    'ind.modules': 'صفحات القائمة', 'ind.modulesHelp': 'الصفحة المخفية تختفي من القائمة فقط؛ بياناتها باقية وصلاحيات الخادم لا تتغير. لوحة المؤشرات والإشعارات والإعدادات تظهر دائمًا.',
+    'ind.terms': 'المصطلحات', 'ind.termsHelp': 'اترك الخانة فارغة لاستخدام مصطلح المجال.', 'ind.one': 'مفرد', 'ind.many': 'جمع',
+    'ind.t.rig': 'الحفار / الموقع', 'ind.t.wbs': 'هيكل العمل (رمز المهمة)', 'ind.t.pob': 'الأفراد بالموقع', 'ind.t.job': 'المهمة', 'ind.t.crew': 'الطاقم', 'ind.t.client': 'العميل',
+    'ind.review': 'القوائم الأولية لهذا المجال مسودة: راجعها مع مختص في المجال قبل الاعتماد عليها.',
+    'ind.demo': 'عرض بيانات تجريبية لهذا المجال', 'ind.demoHelp': 'للشركة التجريبية فقط: يستبدل بياناتها التجريبية ببيانات وهمية لهذا المجال.', 'ind.demoConfirm': 'استبدال بيانات الشركة التجريبية ببيانات تجريبية لمجال «{to}»؟',
+    'ind.lists': 'القوائم الأولية', 'ind.listsHelp': 'أضيفت لهذا المجال: المهارات والشهادات وأحاديث السلامة وقيم المقاس / الأولوية.',
+  });
+  // ---------------------------------------------------------------- industry packs (ops/src/industries/*.json)
+  // One JSON file per field of work: names, terms, modules, default lists and demo data. The core stays one; a pack only
+  // changes words, which pages are shown and the starting lists. A company with no industry is Oil & Gas (the reference
+  // pack, whose words are the app's own words: no change at all for companies saved before packs existed).
+  const INDUSTRIES = [{"id":"oil-gas","version":1,"order":1,"icon":"🛢","name":{"en":"Oil & Gas services","ar":"خدمات النفط والغاز"},"desc":{"en":"Rigs, WBS jobs, POB, crew rotation, casing and tubing runs, workshop and equipment certificates.","ar":"الحفارات، مهام WBS، الأفراد بالموقع، تدوير الطواقم، تنزيل الكيسنج والتيوبنج، الورشة وشهادات المعدات."},"tagline":{"en":"Tubular Running Services","ar":"خدمات تنزيل الأنابيب"},"_note":"The reference pack: its words are the app's own words, so terms and strings stay empty (no change for existing companies).","subIndustries":[{"id":"trs","name":{"en":"Tubular Running Services (TRS)","ar":"خدمات تنزيل الأنابيب (TRS)"},"skills":["Tong operator","CRT operator","Torque-turn operator","Stabber","Supervisor","Helper"]},{"id":"drilling","name":{"en":"Drilling","ar":"الحفر"},"skills":["Toolpusher","Driller","Assistant driller","Derrickman","Floorman","Roustabout"]},{"id":"wireline","name":{"en":"Wireline","ar":"السلك الكهربائي (Wireline)"},"skills":["Wireline engineer","Wireline operator","Winch operator"],"review":"needs-domain-expert"},{"id":"workshop","name":{"en":"Workshop / Inspection","ar":"الورشة / الفحص"},"skills":["Mechanic","Machinist","NDT inspector","QA/QC inspector","Storekeeper"]},{"id":"cementing","name":{"en":"Cementing","ar":"التسميت"},"skills":["Cementing engineer","Cementing supervisor","Pump operator","Bulk plant operator"],"review":"needs-domain-expert"},{"id":"coiled-tubing","name":{"en":"Coiled Tubing","ar":"الأنابيب الملفوفة (Coiled Tubing)"},"skills":["CT supervisor","CT operator","Pump operator","Crane operator"],"review":"needs-domain-expert"},{"id":"directional","name":{"en":"Directional Drilling","ar":"الحفر الموجّه"},"skills":["Directional driller","MWD engineer","LWD engineer"],"review":"needs-domain-expert"},{"id":"well-testing","name":{"en":"Well Testing","ar":"اختبار الآبار"},"skills":["Well test supervisor","Well test operator","Data acquisition engineer"],"review":"needs-domain-expert"},{"id":"rental-tools","name":{"en":"Rental Tools & Accessories","ar":"تأجير العدد والملحقات"},"skills":["Tool technician","Inspector","Storekeeper","Driver"]}],"modules":["dashboard","smart","notif","wbs","pob","timesheet","approvals","summary","analytics","people","crew","clients","finance","payroll","whatsapp","io","equipment","workshop","hse","settings"],"terms":{},"strings":{"ui":{},"field":{}},"defaults":{"crewCertKinds":["H2S awareness","IWCF well control","IADC RigPass","First aid / CPR","Fire fighting","NDT level II","Rigging & slinging"],"review":{"crewCertKinds":"suggested starting list — confirm with the company's HSE and client requirements"}},"kpis":["activeJobs","pobToday","fleetOverdue","certsExpiring","hseDaysLti"],"compliance":["crew certificate expiry (H2S, well control…)","equipment certificates (COC, load test, NDT)","maintenance due","rotation / rest days"],"reports":["Daily operations report","POB by day (Excel/PDF)","Service ticket","Timesheet period","HSE monthly report"],"demo":null},{"id":"construction","version":1,"order":2,"icon":"🏗","name":{"en":"Construction & Contracting","ar":"الإنشاءات والمقاولات"},"desc":{"en":"Projects and sites, daily manpower, crews and subcontracted staff, heavy equipment and safety certificates.","ar":"المشاريع والمواقع، العمالة اليومية، الطواقم وعمالة المقاولين، المعدات الثقيلة وشهادات السلامة."},"tagline":{"en":"Construction & Contracting","ar":"الإنشاءات والمقاولات"},"_review":"Starting point only. Every list below can be edited by the admin in Settings; items marked review need a construction professional to confirm.","subIndustries":[{"id":"building","name":{"en":"Building works","ar":"أعمال المباني"}},{"id":"civil","name":{"en":"Civil / infrastructure","ar":"الأعمال المدنية والبنية التحتية"}},{"id":"mep","name":{"en":"MEP contracting","ar":"مقاولات الكهروميكانيك (MEP)"}}],"modules":["dashboard","notif","wbs","pob","timesheet","approvals","summary","analytics","people","crew","clients","finance","payroll","whatsapp","io","equipment","hse","smart","settings"],"terms":{"rig":{"en":{"one":"Site","many":"Sites"},"ar":{"one":"موقع","many":"مواقع"}},"wbs":{"en":{"one":"Project code"},"ar":{"one":"رمز المشروع"}},"pob":{"en":{"one":"Manpower"},"ar":{"one":"العمالة بالموقع"}}},"strings":{"ui":{"nav.wbs":{"en":"Projects & jobs","ar":"المشاريع والمهام"},"nav.pob":{"en":"Manpower","ar":"العمالة بالموقع"},"fleet.title":{"en":"Sites board","ar":"لوحة المواقع"},"rep.fleet":{"en":"Sites board","ar":"لوحة المواقع"},"fleet.sizes":{"en":"Sites by scale","ar":"المواقع حسب حجم العمل"},"wbs.rigs":{"en":"Sites & project codes","ar":"المواقع ورموز المشاريع"},"f.size":{"en":"Scale","ar":"حجم العمل"},"f.sizes":{"en":"Scale","ar":"حجم العمل"},"k.bySize":{"en":"Jobs by scale","ar":"المهام حسب حجم العمل"},"an.size":{"en":"Jobs by scale","ar":"المهام حسب حجم العمل"},"grp.Rig":{"en":"Sites","ar":"المواقع"},"fu.ph.rigup":{"en":"Mobilize","ar":"تجهيز الموقع"},"fu.ph.pickup":{"en":"Preparation","ar":"التحضير"},"fu.ph.running":{"en":"Main work","ar":"العمل الرئيسي"},"fu.ph.cementing":{"en":"Finishing","ar":"التشطيب"},"fu.ph.rigdown":{"en":"Demobilize","ar":"إخلاء الموقع"},"fu.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"fu.it.elevator":{"en":"Lifting gear","ar":"معدات رفع"},"fu.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"fu.it.torque":{"en":"Measuring tools","ar":"أدوات قياس"},"fu.it.dies":{"en":"Consumables","ar":"مستهلكات"},"fu.it.seals":{"en":"Fixings","ar":"مثبتات"},"fu.it.couplings":{"en":"Fittings","ar":"وصلات"},"sk.listHelp":{"en":"Your own list, one per line — for example foreman, mason, carpenter, steel fixer, equipment operator. Used in People, crew planning and Dispatch.","ar":"قائمتكم الخاصة، مهارة في كل سطر — مثل مراقب عمال، بنّاء، نجار، حداد تسليح، مشغّل معدات. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."},"ai.askPh":{"en":"e.g. Who should go to Site 12 next week? Which sites are late?","ar":"مثال: من يذهب إلى موقع 12 الأسبوع القادم؟ ما المواقع المتأخرة؟"},"f.joints":{"en":"Units done","ar":"الوحدات المنجزة"},"k.jph":{"en":"Units / hr","ar":"وحدة / ساعة"},"fu.joints":{"en":"{n} units","ar":"{n} وحدة"},"jm.joints":{"en":"Units","ar":"الوحدات"},"ct.u.joint":{"en":"Per unit","ar":"لكل وحدة"},"set.sizes":{"en":"Size / category values","ar":"قيم المقاس / الفئة"},"setup.sites":{"en":"Sites (with project codes)","ar":"المواقع (مع رموز المشاريع)"}},"field":{"up.ph.rigup":{"en":"🏗 Mobilize","ar":"🏗 تجهيز الموقع"},"up.ph.pickup":{"en":"📐 Preparation","ar":"📐 التحضير"},"up.ph.running":{"en":"🔨 Main work","ar":"🔨 العمل الرئيسي"},"up.ph.cementing":{"en":"🧱 Finishing","ar":"🧱 التشطيب"},"up.ph.rigdown":{"en":"🚚 Demobilize","ar":"🚚 إخلاء الموقع"},"up.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"up.it.elevator":{"en":"Lifting gear","ar":"معدات رفع"},"up.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"up.it.torque":{"en":"Measuring tools","ar":"أدوات قياس"},"up.jointsQ":{"en":"How many units today?","ar":"كم وحدة اليوم؟"},"up.jointsN":{"en":"{n} units","ar":"{n} وحدة"},"up.jointsOpt":{"en":"Units done (optional)","ar":"الوحدات المنجزة (اختياري)"},"up.jointsClear":{"en":"None","ar":"بدون"}}},"defaults":{"sizes":["Small works","Medium","Large","Major"],"skills":["Foreman","Mason","Carpenter","Steel fixer","Electrician","Plumber","Equipment operator","Scaffolder","Labourer","Safety officer"],"crewCertKinds":["Working at height","Scaffolding","Rigging & slinging","Confined space entry","First aid","Heavy equipment operator licence","Fire watch"],"tbmTemplates":[{"id":"tbm_c_height","topic":{"en":"Working at height & scaffolds","ar":"العمل على ارتفاع والسقالات"},"hazards":{"en":"Falls, dropped objects, unstable scaffold","ar":"السقوط، سقوط الأجسام، سقالة غير ثابتة"},"controls":{"en":"Inspected scaffold tag, full harness, toe boards, exclusion zone below","ar":"بطاقة فحص السقالة، حزام كامل، ألواح حماية، منطقة محظورة أسفل"}},{"id":"tbm_c_excavation","topic":{"en":"Excavations & trenches","ar":"الحفريات والخنادق"},"hazards":{"en":"Collapse, buried services, falls into the trench","ar":"الانهيار، الخدمات المدفونة، السقوط في الخندق"},"controls":{"en":"Shoring or battering, service drawings checked, barriers, safe access","ar":"تدعيم أو ميل الجوانب، مراجعة مخططات الخدمات، حواجز، مدخل آمن"}},{"id":"tbm_c_lifting","topic":{"en":"Lifting with cranes","ar":"الرفع بالرافعات"},"hazards":{"en":"Suspended loads, overturning, contact with power lines","ar":"الأحمال المعلقة، الانقلاب، ملامسة خطوط الكهرباء"},"controls":{"en":"Lift plan, certified slings, banksman, tag lines, keep clear","ar":"خطة رفع، حبال معتمدة، مؤشر رافعة، حبال توجيه، الابتعاد عن الحمل"}},{"id":"tbm_c_heat","topic":{"en":"Heat stress","ar":"الإجهاد الحراري"},"hazards":{"en":"Dehydration, heat exhaustion","ar":"الجفاف، الإنهاك الحراري"},"controls":{"en":"Water, shade, rest breaks, buddy checks","ar":"مياه، ظل، فترات راحة، متابعة الزميل"}}],"review":{"skills":"needs-domain-expert","crewCertKinds":"needs-domain-expert (licences differ by country)","tbmTemplates":"needs-domain-expert","sizes":"placeholder scale buckets"}},"kpis":["activeJobs","pobToday","certsExpiring","hseDaysLti"],"compliance":["worker certificate expiry (height, scaffolding, rigging…)","equipment inspection certificates","equipment maintenance due"],"reports":["Daily site report (from the daily operations report)","Manpower by day (Excel/PDF)","Timesheet period","HSE monthly report"],"demo":{"company":{"en":"Cedarline Builders (demo)","ar":"سيدرلاين للمقاولات (تجريبي)"},"sites":[{"code":"SITE12","en":"Site 12 · Harbor Tower","ar":"موقع 12 · برج الميناء"},{"code":"SITE20","en":"Site 20 · Ring Road Bridge","ar":"موقع 20 · جسر الطريق الدائري"},{"code":"SITE31","en":"Site 31 · Oakfield School","ar":"موقع 31 · مدرسة أوكفيلد"},{"code":"YARD","en":"Equipment yard","ar":"ساحة المعدات"}],"positions":["Foreman","Mason","Carpenter"],"equipment":["Tower crane","Concrete pump","Excavator 20T","Scaffold set"],"notes":["Level 7 slab pour on Thursday.","Bridge deck formwork.","Ground works and footings."],"safety":"Hard hats and harnesses mandatory above 2 m. Toolbox talk 06:30."}},{"id":"facility","version":1,"order":3,"icon":"🏢","name":{"en":"Facility Management & Maintenance","ar":"إدارة المرافق والصيانة"},"desc":{"en":"Buildings and sites, work orders, preventive maintenance of assets, field teams and service contracts.","ar":"المباني والمواقع، أوامر العمل، الصيانة الوقائية للأصول، الفرق الميدانية وعقود الخدمة."},"tagline":{"en":"Facility Management & Maintenance","ar":"إدارة المرافق والصيانة"},"_review":"Starting point only. Work orders reuse the jobs module, preventive maintenance reuses equipment maintenance, and service contracts reuse client contracts. There is no SLA timer yet.","subIndustries":[{"id":"hard-fm","name":{"en":"Hard services (MEP, HVAC)","ar":"الخدمات الفنية (كهروميكانيك وتكييف)"}},{"id":"soft-fm","name":{"en":"Soft services (cleaning, security)","ar":"الخدمات العامة (نظافة وأمن)"}},{"id":"integrated","name":{"en":"Integrated FM","ar":"إدارة مرافق متكاملة"}}],"modules":["dashboard","notif","wbs","timesheet","approvals","summary","analytics","people","crew","clients","finance","payroll","whatsapp","io","equipment","hse","smart","settings"],"terms":{"rig":{"en":{"one":"Site","many":"Sites"},"ar":{"one":"موقع","many":"مواقع"}},"wbs":{"en":{"one":"WO no."},"ar":{"one":"رقم أمر العمل"}},"job":{"en":{"one":"Work order","many":"Work orders"}},"pob":{"en":{"one":"Staff on site"}}},"strings":{"ui":{"nav.wbs":{"en":"Work orders","ar":"أوامر العمل"},"nav.s.wbs":{"en":"Work orders","ar":"أوامر العمل"},"wbs.new":{"en":"New work order","ar":"أمر عمل جديد"},"tk.newJob":{"en":"New work order","ar":"أمر عمل جديد"},"fleet.title":{"en":"Sites board","ar":"لوحة المواقع"},"rep.fleet":{"en":"Sites board","ar":"لوحة المواقع"},"fleet.sizes":{"en":"Sites by priority","ar":"المواقع حسب الأولوية"},"wbs.rigs":{"en":"Sites & WO numbers","ar":"المواقع وأرقام أوامر العمل"},"f.size":{"en":"Priority","ar":"الأولوية"},"f.sizes":{"en":"Priority","ar":"الأولوية"},"k.bySize":{"en":"Work orders by priority","ar":"أوامر العمل حسب الأولوية"},"an.size":{"en":"Work orders by priority","ar":"أوامر العمل حسب الأولوية"},"grp.Rig":{"en":"Sites","ar":"المواقع"},"fu.ph.rigup":{"en":"Arrive on site","ar":"الوصول للموقع"},"fu.ph.pickup":{"en":"Diagnose","ar":"التشخيص"},"fu.ph.running":{"en":"Repair / service","ar":"الإصلاح / الخدمة"},"fu.ph.cementing":{"en":"Test & hand over","ar":"الاختبار والتسليم"},"fu.ph.rigdown":{"en":"Clean up & leave","ar":"التنظيف والمغادرة"},"fu.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"fu.it.elevator":{"en":"Ladder / access","ar":"سلم / معدات وصول"},"fu.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"fu.it.torque":{"en":"Meter / tester","ar":"جهاز قياس / فحص"},"fu.it.dies":{"en":"Filters","ar":"فلاتر"},"fu.it.seals":{"en":"Seals & gaskets","ar":"جوانات"},"fu.it.couplings":{"en":"Fittings","ar":"وصلات"},"sk.listHelp":{"en":"Your own list, one per line — for example HVAC technician, electrician, plumber, cleaner, supervisor. Used in People, crew planning and Dispatch.","ar":"قائمتكم الخاصة، مهارة في كل سطر — مثل فني تكييف، كهربائي، سباك، عامل نظافة، مشرف. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."},"ai.askPh":{"en":"e.g. Who can take the HVAC work order at Site 3? Which sites have overdue maintenance?","ar":"مثال: من يأخذ أمر عمل التكييف في موقع 3؟ ما المواقع التي تأخرت صيانتها؟"},"f.joints":{"en":"Units done","ar":"الوحدات المنجزة"},"k.jph":{"en":"Units / hr","ar":"وحدة / ساعة"},"fu.joints":{"en":"{n} units","ar":"{n} وحدة"},"jm.joints":{"en":"Units","ar":"الوحدات"},"ct.u.joint":{"en":"Per unit","ar":"لكل وحدة"},"set.sizes":{"en":"Size / category values","ar":"قيم المقاس / الفئة"},"set.wbsPattern":{"en":"WO number pattern","ar":"نمط رقم أمر العمل"},"setup.sites":{"en":"Sites (with WO numbers)","ar":"المواقع (مع أرقام أوامر العمل)"}},"field":{"up.ph.rigup":{"en":"🚐 Arrive on site","ar":"🚐 الوصول للموقع"},"up.ph.pickup":{"en":"🔍 Diagnose","ar":"🔍 التشخيص"},"up.ph.running":{"en":"🔧 Repair / service","ar":"🔧 الإصلاح / الخدمة"},"up.ph.cementing":{"en":"✅ Test & hand over","ar":"✅ الاختبار والتسليم"},"up.ph.rigdown":{"en":"🧹 Clean up & leave","ar":"🧹 التنظيف والمغادرة"},"up.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"up.it.elevator":{"en":"Ladder / access","ar":"سلم / معدات وصول"},"up.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"up.it.torque":{"en":"Meter / tester","ar":"جهاز قياس / فحص"},"job.title":{"en":"My work order","ar":"أمر عملي"},"home.job":{"en":"My work order","ar":"أمر عملي"},"up.jointsQ":{"en":"How many units today?","ar":"كم وحدة اليوم؟"},"up.jointsN":{"en":"{n} units","ar":"{n} وحدة"},"up.jointsOpt":{"en":"Units done (optional)","ar":"الوحدات المنجزة (اختياري)"},"up.jointsClear":{"en":"None","ar":"بدون"}}},"defaults":{"sizes":["P1 · Emergency","P2 · Urgent","P3 · Routine","P4 · Planned"],"skills":["HVAC technician","Electrician","Plumber","Carpenter","Painter","Cleaner","Security guard","Supervisor"],"crewCertKinds":["Electrical safety","Working at height","Refrigerant handling","First aid","Fire safety"],"tbmTemplates":[{"id":"tbm_f_loto","topic":{"en":"Isolation & lock-out","ar":"العزل والقفل (LOTO)"},"hazards":{"en":"Electric shock, unexpected start-up","ar":"الصعق الكهربائي، التشغيل المفاجئ"},"controls":{"en":"Isolate, lock, tag and test before work","ar":"اعزل واقفل وعلّق البطاقة واختبر قبل العمل"}},{"id":"tbm_f_ladder","topic":{"en":"Ladders & access","ar":"السلالم ومعدات الوصول"},"hazards":{"en":"Falls, overreaching","ar":"السقوط، الميل الزائد"},"controls":{"en":"Inspected ladder, three points of contact, second person to foot it","ar":"سلم مفحوص، ثلاث نقاط تلامس، شخص ثانٍ يثبّت السلم"}},{"id":"tbm_f_occupied","topic":{"en":"Working in occupied buildings","ar":"العمل في مبانٍ مأهولة"},"hazards":{"en":"Public near the work, trip hazards, noise","ar":"وجود الجمهور قرب العمل، مخاطر التعثر، الضوضاء"},"controls":{"en":"Barriers and signs, keep routes clear, agree times with the site","ar":"حواجز ولافتات، إبقاء الممرات خالية، الاتفاق على الأوقات مع الموقع"}}],"review":{"skills":"needs-domain-expert","crewCertKinds":"needs-domain-expert","tbmTemplates":"needs-domain-expert","sizes":"priority buckets — align with the contract's response times"}},"kpis":["activeJobs","maintDue","certsExpiring","hseDaysLti"],"compliance":["preventive maintenance due (equipment maintenance)","asset certificates","technician certificate expiry"],"reports":["Daily operations report","Work orders per site / priority","Timesheet period","HSE monthly report"],"demo":{"company":{"en":"Bluegate Facility Services (demo)","ar":"بلوغيت لخدمات المرافق (تجريبي)"},"sites":[{"code":"SITE3","en":"Site 3 · Riverside Offices","ar":"موقع 3 · مكاتب ريفرسايد"},{"code":"SITE7","en":"Site 7 · Maple Mall","ar":"موقع 7 · مول مابل"},{"code":"SITE9","en":"Site 9 · Elm Clinic","ar":"موقع 9 · عيادة إلم"},{"code":"DEPOT","en":"Service depot","ar":"مستودع الخدمة"}],"positions":["HVAC technician","Electrician","Plumber"],"equipment":["Chiller 2","AHU-4","Fire pump","Standby generator"],"notes":["Quarterly chiller service.","Lighting repair, level 2.","Water leak in clinic room 4."],"safety":"Isolate and lock out before opening any panel. Keep public routes clear."}},{"id":"generic","version":1,"order":99,"icon":"🧩","name":{"en":"Other field (general)","ar":"مجال آخر (عام)"},"desc":{"en":"Plain words for any field service company: sites, jobs, crews, timesheets, equipment and leave.","ar":"مصطلحات عامة لأي شركة خدمات ميدانية: مواقع، مهام، طواقم، دوام، معدات وإجازات."},"tagline":{"en":"Field operations","ar":"العمليات الميدانية"},"subIndustries":[],"modules":["dashboard","notif","wbs","timesheet","approvals","summary","analytics","people","crew","clients","finance","payroll","whatsapp","io","equipment","hse","smart","settings"],"terms":{"rig":{"en":{"one":"Site","many":"Sites"},"ar":{"one":"موقع","many":"مواقع"}},"wbs":{"en":{"one":"Job code"},"ar":{"one":"رمز العمل"}},"pob":{"en":{"one":"On site"}}},"strings":{"ui":{"nav.wbs":{"en":"Jobs","ar":"المهام"},"fleet.title":{"en":"Sites board","ar":"لوحة المواقع"},"rep.fleet":{"en":"Sites board","ar":"لوحة المواقع"},"fleet.sizes":{"en":"Sites by category","ar":"المواقع حسب الفئة"},"wbs.rigs":{"en":"Sites & job codes","ar":"المواقع ورموز العمل"},"f.size":{"en":"Category","ar":"الفئة"},"f.sizes":{"en":"Category","ar":"الفئة"},"k.bySize":{"en":"Jobs by category","ar":"المهام حسب الفئة"},"an.size":{"en":"Jobs by category","ar":"المهام حسب الفئة"},"grp.Rig":{"en":"Sites","ar":"المواقع"},"fu.ph.rigup":{"en":"Set up","ar":"التجهيز"},"fu.ph.pickup":{"en":"Preparation","ar":"التحضير"},"fu.ph.running":{"en":"Main work","ar":"العمل الرئيسي"},"fu.ph.cementing":{"en":"Finishing","ar":"الإنهاء"},"fu.ph.rigdown":{"en":"Pack up","ar":"الفك والمغادرة"},"fu.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"fu.it.elevator":{"en":"Lifting gear","ar":"معدات رفع"},"fu.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"fu.it.torque":{"en":"Measuring tools","ar":"أدوات قياس"},"fu.it.dies":{"en":"Consumables","ar":"مستهلكات"},"fu.it.seals":{"en":"Seals","ar":"جوانات"},"fu.it.couplings":{"en":"Fittings","ar":"وصلات"},"sk.listHelp":{"en":"Your own list, one per line — for example supervisor, technician, driver, helper. Used in People, crew planning and Dispatch.","ar":"قائمتكم الخاصة، مهارة في كل سطر — مثل مشرف، فني، سائق، مساعد. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."},"ai.askPh":{"en":"e.g. Who is free next week? Which jobs are late?","ar":"مثال: من المتاح الأسبوع القادم؟ ما المهام المتأخرة؟"},"f.joints":{"en":"Units done","ar":"الوحدات المنجزة"},"k.jph":{"en":"Units / hr","ar":"وحدة / ساعة"},"fu.joints":{"en":"{n} units","ar":"{n} وحدة"},"jm.joints":{"en":"Units","ar":"الوحدات"},"ct.u.joint":{"en":"Per unit","ar":"لكل وحدة"},"set.sizes":{"en":"Size / category values","ar":"قيم المقاس / الفئة"}},"field":{"up.ph.rigup":{"en":"🧰 Set up","ar":"🧰 التجهيز"},"up.ph.pickup":{"en":"📐 Preparation","ar":"📐 التحضير"},"up.ph.running":{"en":"🔨 Main work","ar":"🔨 العمل الرئيسي"},"up.ph.cementing":{"en":"✅ Finishing","ar":"✅ الإنهاء"},"up.ph.rigdown":{"en":"📦 Pack up","ar":"📦 الفك والمغادرة"},"up.it.tongs":{"en":"Power tools","ar":"عدد كهربائية"},"up.it.elevator":{"en":"Lifting gear","ar":"معدات رفع"},"up.it.slips":{"en":"Hand tools","ar":"عدد يدوية"},"up.it.torque":{"en":"Measuring tools","ar":"أدوات قياس"},"up.jointsQ":{"en":"How many units today?","ar":"كم وحدة اليوم؟"},"up.jointsN":{"en":"{n} units","ar":"{n} وحدة"},"up.jointsOpt":{"en":"Units done (optional)","ar":"الوحدات المنجزة (اختياري)"},"up.jointsClear":{"en":"None","ar":"بدون"}}},"defaults":{"sizes":["Small","Medium","Large"],"skills":["Supervisor","Technician","Driver","Helper"],"crewCertKinds":["First aid","Fire safety"],"tbmTemplates":[{"id":"tbm_g_general","topic":{"en":"Job safety briefing","ar":"إحاطة السلامة للعمل"},"hazards":{"en":"Site-specific hazards, traffic, manual handling","ar":"مخاطر الموقع، الحركة المرورية، المناولة اليدوية"},"controls":{"en":"Walk the site, agree stop-work signals, right PPE","ar":"جولة في الموقع، الاتفاق على إشارة إيقاف العمل، معدات الوقاية المناسبة"}}]},"kpis":["activeJobs","certsExpiring"],"compliance":["certificate expiry","equipment maintenance due"],"reports":["Daily operations report","Timesheet period"],"demo":{"company":{"en":"Fieldwise Services (demo)","ar":"فيلدوايز للخدمات (تجريبي)"},"sites":[{"code":"SITEA","en":"Site A","ar":"موقع أ"},{"code":"SITEB","en":"Site B","ar":"موقع ب"},{"code":"SITEC","en":"Site C","ar":"موقع ج"},{"code":"BASE","en":"Main base","ar":"القاعدة الرئيسية"}],"positions":["Technician","Technician","Helper"],"equipment":["Service van","Generator","Tool kit"],"notes":["Routine service visit.","Installation work.","Inspection round."],"safety":"Job safety briefing before starting."}}];
+  const BASE_INDUSTRY = 'oil-gas';
+  const ALWAYS_PAGES = ['dashboard', 'notif', 'settings'];
+  const industryById = (id) => INDUSTRIES.find((p) => p.id === id) || null;
+  /** The company's industry id: a missing or unknown value means Oil & Gas (automatic migration, nothing rewritten). */
+  const industryOf = (co) => (co && industryById(co.industry) ? co.industry : BASE_INDUSTRY);
+  const industryPack = (co) => industryById(industryOf(co)) || INDUSTRIES[0];
+  const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /** Display-time word rules for one language: pack terms, then the admin's own renames (company.custom.terms). */
+  function termRules(co, lang) {
+    const pack = industryPack(co), out = [];
+    const terms = { ...(pack.terms || {}) };
+    for (const [k, v] of Object.entries(co?.custom?.terms || {})) if (v && typeof v === 'object') terms[k] = { ...(terms[k] || {}), ...v };
+    const T0 = TERM_SOURCES[lang] || {};
+    for (const [key, byLang] of Object.entries(terms)) {
+      const w = byLang?.[lang]; const src = T0[key];
+      if (!w || !src || !(w.one || w.many)) continue;
+      const one = String(w.one || w.many).trim(), many = String(w.many || w.one).trim();
+      if (!one) continue;
+      if (lang === 'ar') {
+        // Arabic: the stem with an optional article (ال / لل / بال) and the plural ending ات; the article is kept.
+        out.push([new RegExp(`(^|[^\\u0621-\\u064A])(ال|لل|بال|وال)?(${src.ar.map(reEsc).join('|')})(ات)?(?![\\u0621-\\u064A])`, 'g'), (m, pre, art, _w, pl) => {
+          const word = pl ? many : one;
+          if (!art) return pre + word;
+          if (/\s/.test(word)) return pre + ({ ال: '', لل: 'ل', بال: 'ب', وال: 'و' })[art] + word; // "رمز المشروع" takes no article
+          return pre + art + word.replace(/^ال/, '');
+        }]);
+        for (const [re] of src.en || []) out.push([re, () => one]);
+      } else {
+        const fit = (m, word) => (/^[A-Z]{2,}/.test(word) ? word : /^[A-Z]/.test(m) ? word.charAt(0).toUpperCase() + word.slice(1) : word.charAt(0).toLowerCase() + word.slice(1));
+        for (const [re, plural] of src.en) out.push([re, (m) => fit(m, plural ? many : one)]);
+      }
+    }
+    return out;
+  }
+  // The app's own words that packs may rename (English forms are whole words; Arabic forms are stems).
+  const TERM_SOURCES = {
+    en: {
+      rig: { en: [[/\bRigs\b/g, true], [/\brigs\b/g, true], [/\bRig\b/g, false], [/\brig\b/g, false]] },
+      wbs: { en: [[/\bWBS\b/g, false]] },
+      pob: { en: [[/\bPOB\b/g, false]] },
+      job: { en: [[/\bJobs\b/g, true], [/\bjobs\b/g, true], [/\bJob\b/g, false], [/\bjob\b/g, false]] },
+      crew: { en: [[/\bCrews\b/g, true], [/\bcrews\b/g, true], [/\bCrew\b/g, false], [/\bcrew\b/g, false]] },
+      client: { en: [[/\bClients\b/g, true], [/\bclients\b/g, true], [/\bClient\b/g, false], [/\bclient\b/g, false]] },
+    },
+    ar: {
+      rig: { ar: ['حفار'] },
+      wbs: { ar: ['هيكل العمل', 'هيكل عمل'], en: [[/\bWBS\b/g, false]] },
+      pob: { ar: ['الأفراد بالموقع'], en: [[/\bPOB\b/g, false]] },
+      client: { ar: ['عميل'] },
+    },
+  };
+  let activeCo = null, activeRules = { en: null, ar: null }, activeStrings = null;
+  /** Sets the company whose words t() uses (the UI calls this before each render). null or Oil & Gas = the app's own words. */
+  function useIndustry(co) {
+    const id = industryOf(co);
+    const custom = co?.custom?.terms && Object.keys(co.custom.terms).length;
+    if (id === BASE_INDUSTRY && !custom) { activeCo = null; activeRules = { en: null, ar: null }; activeStrings = null; return id; }
+    activeCo = co; activeRules = { en: null, ar: null };
+    activeStrings = industryPack(co).strings || null;
+    return id;
+  }
+  /** Pack words applied to an already translated text (also used by the technician app). */
+  function termText(lang, key, s, group = 'ui') {
+    if (!activeCo) return s;
+    if (group === 'ui' && key.startsWith('ind.')) return s; // the field settings name the app's own words
+    const o = activeStrings?.[group]?.[key]?.[lang];
+    if (o != null) return o;
+    const rules = (activeRules[lang] ??= termRules(activeCo, lang));
+    if (!rules.length || typeof s !== 'string') return s;
+    // {placeholders} are never renamed: only the text between them
+    let r = s.split(/(\{\w+\})/).map((part, i) => { if (i % 2) return part; for (const [re, fn] of rules) part = part.replace(re, fn); return part; }).join('');
+    if (r === s) return s;
+    // "Site / Site" after a rename → "Site"; a word said twice ("رمز رمز المشروع", "code code") once
+    r = r.replace(/(^|\s)(\S+) \2(?=\s|$)/giu, '$1$2');
+    if (lang === 'ar') r = r.replace(/(?:رقم|أرقام) (?=(?:رمز|رقم) )/g, '');
+    return r.replace(/(^|[\s(])([^\s/()]+(?: [^\s/()]+)?) ?\/ ?\2(?=$|[\s),.:·])/giu, '$1$2');
+  }
   const t = (lang, key, vars) => {
     let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+    if (activeCo) s = termText(lang, key, s);
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
     return s;
   };
@@ -5369,6 +5486,103 @@ const OpsCore = (() => {
     return st;
   }
 
+  // ---------------------------------------------------------------- industry packs: apply, pages, demo
+  const sameList = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+  const unionList = (a, b) => { const out = [...(a || [])]; for (const x of b || []) if (!out.some((y) => String(y).toLowerCase() === String(x).toLowerCase())) out.push(x); return out; };
+  /** A company with no clients, sites, jobs or people yet (a fresh start: pack lists may replace the stock lists). */
+  const companyIsEmpty = (co, data) => !(co?.lists?.clients || []).length && !(co?.lists?.sites || []).length && !(data?.jobs || []).length && !(data?.employees || []).length;
+  /**
+   * The company with an industry pack applied (a copy). Lists are only added to, never cleared: a list that is still the
+   * app's stock list is replaced by the pack's list only when `fresh` (an empty company). Data (jobs, people, records)
+   * is never touched, so changing industry later keeps everything.
+   */
+  function applyIndustry(co, id, { sub = '', fresh = false } = {}) {
+    const pack = industryById(id) || industryById(BASE_INDUSTRY);
+    const c = clone(co), L0 = c.lists, d = pack.defaults || {};
+    const stock = defaultCompany().lists;
+    c.industry = pack.id;
+    c.subIndustry = (pack.subIndustries || []).some((x) => x.id === sub) ? sub : '';
+    c.custom = { terms: {}, modules: {}, ...(c.custom || {}) };
+    const packTaglines = INDUSTRIES.map((p) => JSON.stringify(p.tagline || null));
+    if (pack.tagline && (!c.tagline || !L(c.tagline, 'en') || packTaglines.includes(JSON.stringify(c.tagline)))) c.tagline = clone(pack.tagline);
+    const subSkills = (pack.subIndustries || []).find((x) => x.id === c.subIndustry)?.skills || [];
+    const put = (key, list, keyOf = null) => {
+      if (!Array.isArray(list) || !list.length) return;
+      if (fresh && sameList(L0[key], stock[key])) { L0[key] = clone(list); return; }
+      if (keyOf) { const have = new Set((L0[key] || []).map(keyOf)); L0[key] = [...(L0[key] || []), ...clone(list).filter((x) => !have.has(keyOf(x)))]; }
+      else L0[key] = unionList(L0[key], list);
+    };
+    put('sizes', d.sizes);
+    put('skills', [...(d.skills || []), ...subSkills]);
+    put('crewCertKinds', d.crewCertKinds);
+    put('tbmTemplates', d.tbmTemplates, (x) => x.id);
+    return c;
+  }
+  /** Pages the company shows in the menu: the pack's modules, the admin's show/hide choices, and the pages always kept. */
+  function industryPages(co) {
+    const pack = industryPack(co), mods = new Set(pack.modules || []);
+    for (const [pg, on] of Object.entries(co?.custom?.modules || {})) { if (on === true) mods.add(pg); else if (on === false) mods.delete(pg); }
+    for (const pg of ALWAYS_PAGES) mods.add(pg);
+    return mods;
+  }
+  const pageInIndustry = (co, page) => industryPages(co).has(page);
+  /**
+   * Fictional demo data for an industry: the standard demo with every Oil & Gas word, name and code swapped for the
+   * pack's demo words (ids are swapped the same way, so links between records stay whole). Oil & Gas = the standard demo.
+   */
+  function seedIndustry(id, now = new Date()) {
+    const st = seed(now), pack = industryById(id);
+    if (!pack || pack.id === BASE_INDUSTRY || !pack.demo) return st;
+    const dm = pack.demo, d = pack.defaults || {};
+    const S = dm.sites || [], eq = dm.equipment || [], pos = dm.positions || [], notes = dm.notes || [], sizes = d.sizes || [], skills = d.skills || [];
+    const at = (arr, i, dflt) => (arr.length ? arr[i % arr.length] : dflt);
+    // substrings (codes, names) — longest first
+    const sub = [
+      ['RIG101', at(S, 0, {}).code], ['RIG205', at(S, 1, {}).code], ['RIG310', at(S, 2, {}).code], ['rig101', String(at(S, 0, {}).code).toLowerCase()], ['rig205', String(at(S, 1, {}).code).toLowerCase()], ['rig310', String(at(S, 2, {}).code).toLowerCase()],
+      ['Rig 101', at(S, 0, {}).en], ['Rig 205', at(S, 1, {}).en], ['Rig 310', at(S, 2, {}).en], ['حفار 101', at(S, 0, {}).ar], ['حفار 205', at(S, 1, {}).ar], ['حفار 310', at(S, 2, {}).ar],
+      ['Main Base', at(S, 3, {}).en], ['Main base', at(S, 3, {}).en], ['القاعدة الرئيسية', at(S, 3, {}).ar],
+      ['Rig bonus', 'Site allowance'], ['بدل الحفار', 'بدل الموقع'], ['drilling superintendent', 'project manager'],
+      ['Liner / casing running', 'Works package'], ['Running per joint', 'Per unit'], ['Casing running', 'Works package'], ['Conductor running', 'Large works package'], ['Tubing running', 'Service visit'],
+      ['TRS - ', 'OPS - '], ['H2Sawareness', 'Safety'], ['H2S-', 'SAF-'],
+    ].filter(([, b]) => b);
+    // whole values
+    const whole = new Map([
+      ['Power tong 14"', at(eq, 0, 'Equipment 1')], ['CRT 500T', at(eq, 1, 'Equipment 2')], ['Torque-turn system', at(eq, 2, 'Equipment 3')], ['Elevators & slips', at(eq, 3, 'Equipment 4')],
+      ['Power tong', at(eq, 0, 'Equipment 1')], ['Casing running tool', at(eq, 1, 'Equipment 2')], ['Elevator', at(eq, 2, 'Equipment 3')], ['Hydraulic power unit', at(eq, 3, 'Equipment 4')], ['Slips', at(eq, 2, 'Equipment 3')],
+      ['Tong operator', at(skills, 0, 'Technician')], ['CRT operator', at(skills, 1, 'Technician')], ['Torque-turn operator', at(skills, 2, 'Technician')], ['Stabber', at(skills, 3, 'Helper')],
+      ['Tong Operator', at(pos, 0, 'Technician')], ['CRT Operator', at(pos, 1, 'Technician')],
+      ['Run 9 5/8" casing after 13 3/8" cement job.', at(notes, 0, '')], ['7" liner + 4 1/2" tubing completion.', at(notes, 1, '')], ['Workover — pull & run 3 1/2" tubing.', at(notes, 2, '')], ['7" liner run on drill pipe.', at(notes, 0, '')],
+      ['Tool preparation & pressure test at the main base.', 'Tool preparation at the base.'], ['Pressure test exclusion zone.', 'Keep the test area clear.'],
+      ['H2S area — personal monitors mandatory. Pre-job safety meeting 06:00.', dm.safety || ''],
+      ['H2S awareness', at(d.crewCertKinds || [], 1, 'Safety training')], ['Casing', 'Works'],
+      ['Frame contract — casing & tubing running', 'Frame contract'], ['Call-off contract — completions', 'Call-off contract'], ['Workover contract', 'Service contract'],
+      ['Casing running', 'Works package'], ['Conductor running', 'Large works package'], ['Liner / casing running', 'Works package'], ['Tubing running', 'Service visit'], ['Running per joint', 'Per unit'],
+      ['Drilling superintendent', 'Project manager'], ['Completion engineer', 'Site engineer'], ['Workover supervisor', 'Supervisor'],
+      ['Next well programme: 13 3/8" + 9 5/8" runs', 'Next phase: two new work packages'], ['Quotation for 7" liner job', 'Quotation for new works'],
+      ['Crack found on the latch — waiting for NDT.', 'Fault found at inspection — waiting for repair.'], ['Jaw dies replaced, hoses checked', 'Parts replaced, checked'], ['Inserts replaced', 'Parts replaced'],
+    ]);
+    const SZ = ['30"', '20"', '13 3/8"', '9 5/8"', '7"', '5 1/2"', '4 1/2"', '3 1/2"', '2 7/8"', '2 3/8"'];
+    SZ.forEach((z, i) => sizes.length && whole.set(z, sizes[Math.min(sizes.length - 1, Math.floor((i * sizes.length) / SZ.length))]));
+    const swap = (x) => {
+      if (typeof x !== 'string') return x;
+      if (whole.has(x)) return whole.get(x);
+      let r = x; for (const [a, b] of sub) if (r.includes(a)) r = r.split(a).join(b);
+      return r;
+    };
+    const walk = (v) => (Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [swap(k), walk(x)])) : swap(v));
+    const out = walk(st);
+    const cid = out.activeId, co = out.companies[cid];
+    co.name = clone(dm.company || co.name);
+    // site kind 'Rig' is the app's key for a field location (it shows as the field's word); it is kept
+    co.lists.sizes = clone(sizes.length ? sizes : co.lists.sizes);
+    co.lists.skills = clone(skills.length ? skills : co.lists.skills);
+    co.lists.crewCertKinds = unionList(co.lists.crewCertKinds.filter((k) => k !== 'H2S awareness'), d.crewCertKinds || []);
+    if ((d.tbmTemplates || []).length) co.lists.tbmTemplates = clone(d.tbmTemplates);
+    co.industry = pack.id; co.subIndustry = ''; co.custom = { terms: {}, modules: {} };
+    co.tagline = { en: `${L(pack.tagline, 'en')} · Demo data`, ar: `${L(pack.tagline, 'ar')} · بيانات تجريبية` };
+    return out;
+  }
+
   // ---------------------------------------------------------------- live updates (PART A)
   // The channel carries signals only: { module, id, action, by, at, dev, seq }. After a signal a device pulls through
   // ops-sync (cloud) or reloads its own storage (local), so each person still receives only what they may read and pay,
@@ -5549,7 +5763,7 @@ const OpsCore = (() => {
   }
 
   return {
-    SCHEMA, D, I18N, t, L, clone, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
+    SCHEMA, D, I18N, t, L, clone, INDUSTRIES, BASE_INDUSTRY, industryById, industryOf, industryPack, useIndustry, termText, applyIndustry, industryPages, pageInIndustry, seedIndustry, companyIsEmpty, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
     defaultCompany, emptyData, emptyDataWith, initialState, emptyState, siteOf, empById, codeDef,
     period, shiftPeriod, periodForEmployee, totals, bonusEligible, entryCountry, pob, pobRange,
     defaultScheme, newAllowance, companyCode, parseCompanyCode, parseAllowance, checkScheme, symbolColumns, statusSym, allowSym, migrate, normAllow,
@@ -5774,7 +5988,7 @@ if (typeof module !== 'undefined') module.exports = OpsCore;
   // ---------------------------------------------------------------- routing
   const MGMT = [['dashboard', '📊'], ['smart', '✨'], ['notif', '🔔'], ['wbs', '🗂'], ['pob', '👷'], ['timesheet', '🗓'], ['approvals', '📝'], ['summary', '🧾'], ['analytics', '📈'], ['people', '👥'], ['crew', '🪪'], ['clients', '🤝'], ['finance', '💰'], ['payroll', '💵'], ['whatsapp', '💬'], ['io', '⇅'], ['equipment', '🧰'], ['workshop', '🛠'], ['hse', '🦺'], ['settings', '⚙']];
   const TECH = [['home'], ['job'], ['days'], ['leave'], ['certs'], ['help'], ['pay']]; // technician app pages (field.js)
-  const myPages = () => MGMT.filter(([p]) => C.pageAllowed(dept(), p));
+  const myPages = () => MGMT.filter(([p]) => C.pageAllowed(dept(), p) && C.pageInIndustry(co(), p)); // the company's field may hide pages (menu only; the server checks rights)
   const homePage = () => (myPages().find(([p]) => p !== 'notif') || myPages()[0])[0];
   const route = () => { const m = /^#\/(m|t)\/([\w-]+)/.exec(location.hash); return m ? { area: m[1], page: m[2] } : { area: '', page: '' }; };
   function guard() {
@@ -5814,6 +6028,7 @@ if (typeof module !== 'undefined') module.exports = OpsCore;
     try {
       if (session?.role === 'tech' && !me()) setSession(null);
       if (session && Cloud.cfg() && !session.cloud) setSession(null); // cloud devices sign in with server accounts only
+      C.useIndustry(co()); // the company's field words (Oil & Gas = the app's own words)
       applyChrome();
       if (!guard()) return;
       const c = capture();
@@ -5902,10 +6117,10 @@ if (typeof module !== 'undefined') module.exports = OpsCore;
     const mg = isMgmt();
     const pages = mg ? myPages() : TECH;
     const roleLabel = mg ? `${dept() === 'mgmt' ? T('role.mgmt') : T(`dept.${dept()}`)}${session.name && session.name !== T(`dept.${dept()}`) ? ` · ${esc(session.name)}` : ''}` : `${T('role.tech')} · ${esc(me()?.empNo)}`;
-    const view = mg ? mgmtPage(r.page) : techPage(r.page);
+    const view = mg ? `${needIndustry() ? industryPicker() : ""}${mgmtPage(r.page)}` : techPage(r.page);
     const nfN = mg ? nfUnread().length : 0;
     const link = ([p, ico]) => `<a class="nav-link" href="#/${mg ? 'm' : 't'}/${p}" ${r.page === p ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span> ${T(`nav.${p}`)}${p === 'notif' && nfN ? ` <span class="badge bad nav-n" data-testid="nav-notif-n">${nfN > 99 ? '99+' : nfN}</span>` : ''}</a>`;
-    const bottom = mg ? (dept() === 'mgmt' ? ['dashboard', 'wbs', 'timesheet', 'whatsapp'].map((n) => MGMT.find(([p]) => p === n)) : pages.slice(0, 4)) : TECH;
+    const bottom = mg ? (dept() === 'mgmt' ? ['dashboard', 'wbs', 'timesheet', 'whatsapp'].map((n) => MGMT.find(([p]) => p === n)).filter(([p]) => pages.some(([q]) => q === p)) : pages.slice(0, 4)) : TECH;
     const navS = (p) => { const k = `nav.s.${p}`, v = T(k); return v === k ? T(`nav.${p}`) : v; };
     return `<div class="app ${ui.drawer ? 'drawer-open' : ''}" data-view="${mg ? 'mgmt' : 'tech'}">
       <header class="topbar" data-slot="topbar">
@@ -10134,6 +10349,46 @@ return qrcode;
       id: prev.find((x) => x.code === code)?.id || `st_${code.toLowerCase().replace(/\W+/g, '')}`, code, name: { en: en || code, ar: ar || en || code }, kind: kind || 'Site', group: group || kind || 'Site', country: (country || co().homeCountry || 'SA').toUpperCase(),
     }));
   }
+  // ---------------------------------------------------------------- field of work (industry packs)
+  const IND_TERMS = ['rig', 'wbs', 'pob', 'job', 'crew', 'client'];
+  /** First screen for the admin of a new company: pick the field of work. Companies saved before packs never see it. */
+  const needIndustry = () => isAdmin() && co().industryPending === true;
+  function industryPicker() {
+    return `<section class="card stack ind-pick" data-testid="ind-pick"><h2>🧭 ${T('ind.pickTitle')}</h2><p class="muted">${T('ind.pickBody')}</p>
+      <div class="ind-cards">${C.INDUSTRIES.map((p) => `<article class="ind-card" data-testid="ind-card-${esc(p.id)}"><div class="ind-ico" aria-hidden="true">${esc(p.icon || '•')}</div>
+        <h3>${esc(L(p.name))}</h3><p class="small muted">${esc(L(p.desc))}</p>
+        ${(p.subIndustries || []).length ? `<label class="field"><span>${T('ind.sub')}</span><select id="ind-sub-${esc(p.id)}">${opt('', T('ind.subNone'), '')}${p.subIndustries.map((x) => opt(x.id, L(x.name), '')).join('')}</select></label>` : ''}
+        <button class="btn primary" data-action="ind-pick" data-id="${esc(p.id)}" data-testid="ind-pick-${esc(p.id)}">${T('ind.pickBtn')}</button></article>`).join('')}</div>
+      <div><button class="btn ghost sm" data-action="ind-later" data-testid="ind-later">${T('ind.later')}</button></div></section>`;
+  }
+  /** Settings › Field of work: field, speciality, menu pages, words (admin edits; others read). */
+  function industryCard() {
+    const c = co(), id = C.industryOf(c), pack = C.industryPack(c), ro = !isAdmin(), dis = ro ? 'disabled' : '';
+    const shown = C.industryPages(c), custom = c.custom?.terms || {};
+    const word = (k, lg, n) => pack.terms?.[k]?.[lg]?.[n] || '';
+    const pages = MGMT.map(([p]) => p).filter((p) => !['dashboard', 'notif', 'settings'].includes(p));
+    const needsReview = Object.keys(pack.defaults?.review || {}).length || (pack.subIndustries || []).some((x) => x.review);
+    return `<section class="card stack" data-testid="ind-card"><h2>🏭 ${T('ind.title')}</h2><p class="small muted">${T('ind.help')}</p>
+      <div class="grid2"><label class="field"><span>${T('ind.field')}</span><select id="ind-field" data-testid="ind-field" ${dis}>${C.INDUSTRIES.map((p) => opt(p.id, `${p.icon || ''} ${L(p.name)}`, id)).join('')}</select></label>
+        <label class="field"><span>${T('ind.sub')}</span><select id="ind-subsel" data-testid="ind-subsel" ${dis}>${opt('', T('ind.subNone'), c.subIndustry || '')}${(pack.subIndustries || []).map((x) => opt(x.id, L(x.name), c.subIndustry || '')).join('')}</select></label></div>
+      ${needsReview ? `<p class="badge warn" data-testid="ind-review">⚠ ${T('ind.review')}</p>` : ''}
+      <details><summary><b>${T('ind.modules')}</b></summary><p class="small muted">${T('ind.modulesHelp')}</p>
+        <div class="bonus-grid">${pages.map((p) => `<label class="chk"><input type="checkbox" data-ind-mod="${esc(p)}" ${shown.has(p) ? 'checked' : ''} ${dis}> ${T(`nav.${p}`)}</label>`).join('')}</div></details>
+      <details><summary><b>${T('ind.terms')}</b></summary><p class="small muted">${T('ind.termsHelp')}</p>
+        <div class="table-wrap"><table><thead><tr><th></th><th>EN · ${T('ind.one')}</th><th>EN · ${T('ind.many')}</th><th>AR · ${T('ind.one')}</th><th>AR · ${T('ind.many')}</th></tr></thead><tbody>
+        ${IND_TERMS.map((k) => `<tr><td>${T(`ind.t.${k}`)}</td>${[['en', 'one'], ['en', 'many'], ['ar', 'one'], ['ar', 'many']].map(([lg, n]) => `<td><input data-ind-term="${k}.${lg}.${n}" ${lg === 'ar' ? 'dir="rtl"' : 'dir="ltr"'} value="${esc(custom[k]?.[lg]?.[n] || '')}" placeholder="${esc(word(k, lg, n))}" maxlength="40" ${dis}></td>`).join('')}</tr>`).join('')}
+        </tbody></table></div></details>
+      ${isAdmin() ? `<div class="row"><button class="btn primary" data-action="ind-save" data-testid="ind-save">${T('ind.save')}</button>
+        ${c.id === 'co_demo' ? `<button class="btn" data-action="ind-demo" data-testid="ind-demo" title="${esc(T('ind.demoHelp'))}">🎬 ${T('ind.demo')}</button>` : ''}</div>` : ''}
+    </section>`;
+  }
+  /** Save the company with these field settings (and keep an open Settings draft in step). */
+  function saveIndustry(next) {
+    const r = act('company/save', next);
+    if (r.ok && ui.coDraft) Object.assign(ui.coDraft, { industry: next.industry, subIndustry: next.subIndustry, custom: C.clone(next.custom), lists: { ...ui.coDraft.lists, ...C.clone(next.lists) }, tagline: C.clone(next.tagline) });
+    return r;
+  }
+
   function viewSettings() {
     const c = co(), dr = draft(), d = data();
     const ro = !isAdmin();
@@ -10144,6 +10399,7 @@ return qrcode;
       ${isAdmin() ? `<section class="card"><div class="card-head"><h2>🏢 ${T('set.profiles')}</h2><button class="btn" data-action="co-new">＋ ${T('set.newProfile')}</button></div>
         <div class="table-wrap"><table><tbody>${profiles.map((p) => `<tr><td><span class="logo-plate" style="width:28px;height:28px"><img src="${esc(C.Brand.logoSrc(p, lang()))}" alt=""></span></td><td><b>${esc(C.L(p.name, lang()))}</b> <span class="small muted">${esc(C.L(p.name, lang() === 'ar' ? 'en' : 'ar'))}</span></td>
           <td>${p.id === c.id ? `<span class="badge good">✓</span>` : `<button class="btn sm" data-action="co-activate" data-id="${esc(p.id)}">${T('set.activate')}</button> <button class="btn sm danger" data-action="co-delete" data-id="${esc(p.id)}">${T('ui.delete')}</button>`}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+      ${industryCard()}
       ${isAdmin() ? `<section class="card stack" data-testid="reset-card"><h2>🧹 ${T('reset.title')}</h2><p class="small muted">${T('reset.body')}</p>
         <div><button class="btn danger" data-action="start-empty" data-testid="start-empty">${T('reset.btn')}</button></div></section>` : ''}
       <section class="card stack"><h2>🎨 ${T('set.company')}</h2>
@@ -11244,12 +11500,14 @@ return qrcode;
     // settings
     'start-empty': () => {
       if (!isAdmin() || !confirm(T('reset.confirm'))) return;
-      store.reset(C.emptyState(st().prefs));
+      const fresh = C.emptyState(st().prefs);
+      fresh.companies[fresh.activeId].industryPending = true; // the first admin picks the field of work
+      store.reset(fresh);
       H.logout();
       toast(T('reset.done'));
     },
     'co-new': () => {
-      const c = C.defaultCompany({ name: { en: 'New Company', ar: 'شركة جديدة' } });
+      const c = { ...C.defaultCompany({ name: { en: 'New Company', ar: 'شركة جديدة' } }), industryPending: true };
       act('company/save', c); act('company/activate', { id: c.id }); ui.coDraft = null; location.hash = '#/m/settings';
     },
     'co-activate': (el) => { act('company/activate', { id: el.dataset.id }); ui.coDraft = null; },
@@ -11312,6 +11570,41 @@ return qrcode;
     },
     'combo-add': () => { draft().lists.combos.push({ status: 'P', allowances: [], symbol: '' }); render(); },
     'combo-del': (el) => { draft().lists.combos.splice(Number(el.dataset.i), 1); render(); },
+    'ind-pick': (el) => {
+      if (!isAdmin()) return;
+      const id = el.dataset.id, sub = $(`#ind-sub-${CSS.escape(id)}`)?.value || '';
+      const next = C.applyIndustry(co(), id, { sub, fresh: C.companyIsEmpty(co(), data()) });
+      delete next.industryPending;
+      if (saveIndustry(next).ok) { toast(`✓ ${T('ind.saved')}`); location.hash = `#/m/${homePage()}`; render(); }
+    },
+    'ind-later': () => { if (!isAdmin()) return; const next = { ...co() }; delete next.industryPending; act('company/save', next); render(); },
+    'ind-save': () => {
+      if (!isAdmin()) return;
+      const c = co(), id = $('#ind-field').value, changed = id !== C.industryOf(c);
+      if (changed && !confirm(T('ind.changeWarn', { to: L(C.industryById(id).name) }))) return;
+      let next = changed ? C.applyIndustry(c, id, { sub: '', fresh: false }) : C.clone(c);
+      const pack = C.industryById(id);
+      next.subIndustry = changed ? '' : (pack.subIndustries || []).some((x) => x.id === $('#ind-subsel').value) ? $('#ind-subsel').value : '';
+      if (!changed && next.subIndustry && next.subIndustry !== (c.subIndustry || '')) next = { ...C.applyIndustry(next, id, { sub: next.subIndustry, fresh: false }) };
+      const modules = {};
+      if (!changed) {
+        const base = new Set(pack.modules || []);
+        document.querySelectorAll('[data-ind-mod]').forEach((x) => { const pg = x.dataset.indMod; if (x.checked !== base.has(pg)) modules[pg] = x.checked; });
+      }
+      const terms = {};
+      document.querySelectorAll('[data-ind-term]').forEach((x) => { const v = x.value.trim(); if (!v) return; const [k, lg, n] = x.dataset.indTerm.split('.'); ((terms[k] ??= {})[lg] ??= {})[n] = v.slice(0, 40); });
+      next.industry = id; next.custom = { ...(next.custom || {}), modules: changed ? (c.custom?.modules || {}) : modules, terms };
+      delete next.industryPending;
+      if (saveIndustry(next).ok) { toast(`✓ ${T('ind.saved')}`); render(); }
+    },
+    'ind-demo': () => {
+      if (!isAdmin() || co().id !== 'co_demo') return;
+      const id = $('#ind-field').value;
+      if (!confirm(T('ind.demoConfirm', { to: L(C.industryById(id).name) }))) return;
+      const demo = C.migrate(C.seedIndustry(id)), keep = st();
+      store.reset({ ...keep, companies: { ...keep.companies, co_demo: demo.companies.co_demo }, data: { ...keep.data, co_demo: demo.data.co_demo }, activeId: 'co_demo' });
+      ui.coDraft = null; H.logout();
+    },
     'save-company': () => {
       const problems = C.checkScheme(draft());
       if (problems.length) { render(); return toast(`⚠ ${problems.join(' · ')}`, 'bad'); }
@@ -11608,7 +11901,7 @@ return qrcode;
   // A separate, very simple phone app for technicians: no sidebar, settings or tables. One step per screen, big buttons,
   // short texts (ar/en from ops/src/field-i18n.json), Western digits, a big "Done ✓" after each action, offline-first.
   const FT = {"ar":{"lang.title":"اختر اللغة","lang.switch":"English","lang.switchLabel":"تغيير اللغة إلى الإنجليزية","login.keep":"ابقَ مسجّلًا","login.office":"دخول المكتب","back":"رجوع","hello":"أهلًا {name}","home.job":"وظيفتي","home.days":"أيامي","home.leave":"إجازتي","home.certs":"شهاداتي","home.pay":"قسيمة راتبي","home.help":"مساعدة","saved":"تم الحفظ","saved.label":"تم الحفظ على الهاتف. سنرسل لاحقًا","sent":"تم الإرسال","sent.label":"كل شيء أُرسل","offline":"لا يوجد إنترنت","offline.later":"لا يوجد إنترنت، سنرسل لاحقًا","done":"تم ✓","done.ok":"حسنًا","job.title":"وظيفتي","job.none":"لا يوجد عمل لك الآن","job.noneHelp":"اسأل المكتب","job.next":"عملك القادم","job.today":"عملك اليوم","job.rig":"الموقع","job.client":"العميل","job.dates":"التاريخ","job.status":"الحالة","job.map":"الاتجاهات","job.mapLabel":"افتح الاتجاهات في الخرائط","job.start":"بدأت العمل","job.finish":"انتهيت","job.startsOn":"يبدأ {date}","job.started":"بدأت الساعة {t}","job.dayDone":"انتهى يومك {a} – {b}","job.startOk":"سُجّل البدء","job.finishOk":"سُجّل الانتهاء","st.Planned":"مخطط","st.Mobilizing":"تجهيز","st.In Progress":"جارٍ","st.Standby":"انتظار","st.Completed":"انتهى","st.Cancelled":"ملغى","days.title":"أيامي","days.prev":"الفترة السابقة","days.next":"الفترة التالية","days.total":"المجموع","days.work":"أيام عمل","days.leave":"إجازة","days.sick":"مرضي","days.off":"راحة","days.absent":"غياب","days.empty":"بدون تسجيل","days.legend":"دليل الألوان","leave.title":"إجازتي","leave.new":"طلب إجازة","leave.mine":"طلباتي","leave.none":"لا توجد طلبات","leave.step":"خطوة {n} من 3","leave.type":"أي إجازة؟","leave.Annual":"سنوية","leave.Sick":"مرضية","leave.from":"من أي يوم؟","leave.to":"إلى أي يوم؟","leave.check":"راجع وأرسل","leave.days":"{n} أيام","leave.left":"رصيدك: {n} يوم","leave.send":"إرسال","leave.sentOk":"أُرسل الطلب","leave.sentSub":"سيرد المكتب عليك","leave.st.Pending":"بانتظار الرد","leave.st.Approved":"موافق عليها","leave.st.Rejected":"مرفوضة","leave.st.Cancelled":"ملغاة","cal.prev":"الشهر السابق","cal.next":"الشهر التالي","certs.title":"شهاداتي","certs.none":"لا توجد شهادات","certs.photo":"صوّر الشهادة","certs.photoLabel":"التقط صورة لشهادة {kind}","certs.new":"شهادة جديدة","certs.pick":"أي شهادة؟","certs.expires":"تنتهي {date}","certs.noDate":"بدون تاريخ","certs.st.expired":"منتهية","certs.st.d7":"تنتهي قريبًا جدًا","certs.st.d30":"تنتهي قريبًا","certs.st.d60":"تنتهي خلال شهرين","certs.st.ok":"سارية","certs.st.none":"بدون تاريخ","certs.sent":"أُرسلت الصورة، سيراجعها المكتب","certs.sentOk":"أُرسلت الصورة","certs.busy":"جارٍ التجهيز…","certs.bad":"تعذّر قراءة الصورة. جرّب مرة أخرى","pay.title":"قسيمة راتبي","pay.none":"لا توجد قسيمة بعد","pay.net":"الصافي","pay.open":"افتح القسيمة","help.title":"مساعدة","help.call":"اتصل بالمكتب","help.wa":"واتساب المكتب","help.out":"تسجيل الخروج","help.tip1":"اضغط «بدأت» عند بداية العمل","help.tip2":"اضغط «انتهيت» في نهاية اليوم","help.tip3":"بدون إنترنت؟ نحفظ ونرسل لاحقًا","alert.cert.expired":"شهادة {kind} منتهية","alert.cert.soon":"شهادة {kind} تنتهي {date}","alert.leave.Approved":"تمت الموافقة على إجازتك","alert.leave.Rejected":"لم تتم الموافقة على إجازتك","alert.ok":"فهمت","err.closed":"هذا اليوم مغلق. اسأل المكتب","err.notAllowed":"غير مسموح. اسأل المكتب","err.generic":"حدث خطأ. حاول مرة أخرى","up.title":"تحديث العمل","up.progress":"التقدم","up.delay":"تأخير","up.hse":"سلامة","up.help":"أحتاج شيئًا","up.jointsQ":"كم وصلة اليوم؟","up.jointsN":"{n} وصلة","up.minus":"أنقص","up.plus":"زِد","up.send":"إرسال","up.cancel":"إلغاء","up.why":"ما سبب التأخير؟","up.howLong":"كم مدة التأخير؟","up.dur":"{h} س {m} د","up.dr.weather":"الطقس","up.dr.rig":"الحفار غير جاهز","up.dr.equipment":"مشكلة معدات","up.dr.client":"قرار العميل","up.dr.waiting":"انتظار مواد","up.dr.other":"سبب آخر","up.whatHse":"ماذا حدث؟","up.ht.incident":"حادثة","up.ht.nearMiss":"شبه حادثة","up.ht.observation":"ملاحظة","up.photoQ":"أضف صورة إن أمكن (اختياري)","up.photo":"التقط صورة وأرسل","up.noPhoto":"إرسال بدون صورة","up.needQ":"ماذا تحتاج؟","up.need.tool":"🔧 أداة","up.need.person":"👷 شخص","up.whichTool":"أي أداة؟","up.whichPerson":"من تحتاج؟","up.it.tongs":"مفتاح هيدروليكي","up.it.elevator":"رافعة الأنابيب","up.it.slips":"السلبس","up.it.torque":"مقياس العزم","up.it.spares":"قطع غيار","up.it.other":"شيء آخر","up.it.supervisor":"مشرف","up.it.operator":"مشغّل","up.it.mechanic":"ميكانيكي","up.it.medic":"مسعف","up.ok.progress":"سُجّل التقدم","up.ok.delay":"سُجّل التأخير","up.ok.hse":"أُرسل بلاغ السلامة","up.ok.help":"أُرسل طلبك","up.sub.hse":"سيراجعه مسؤول السلامة","up.sub.help":"سيرد عليك المكتب","up.mine":"ما أرسلته اليوم","up.st.Open":"بانتظار المكتب","up.st.Done":"تم ✓","link.none":"هذا الجوال غير مربوط بالمكتب بعد: ما تحفظه يبقى هنا فقط، ولن تصلك شهادات المكتب. اطلب من المكتب دعوتك.","tr.code.P":"عمل","tr.code.SL":"مرضي","tr.code.OFF":"راحة","tr.code.AB":"غياب","tr.empty":"بدون تسجيل","login.empty":"لا يوجد موظفون بعد. اطلب من المكتب إضافتك","inst.title":"ضع التطبيق على شاشتك","inst.sub":"مرة واحدة فقط. بعدها افتحه بلمسة مثل أي تطبيق.","inst.android":"أندرويد (Chrome)","inst.a1":"افتح القائمة ⋮ أعلى الشاشة","inst.a2":"اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»","inst.a3":"اضغط «إضافة». ستجد الأيقونة على شاشتك","inst.iphone":"آيفون (Safari)","inst.i1":"اضغط زر المشاركة ⬆ أسفل الشاشة","inst.i2":"اختر «إضافة إلى الشاشة الرئيسية»","inst.i3":"اضغط «إضافة» أعلى اليمين","inst.ok":"فهمت، تابع","inst.help":"ضع التطبيق على شاشتك","login.offline":"لا يوجد اتصال بالإنترنت. اتصل ثم حاول مرة أخرى.","login.badLink":"هذا الرابط لم يعد يعمل. اطلب من المكتب رابطًا جديدًا.","per.range":"{from} – {to}","per.prev":"الفترة السابقة","per.next":"الفترة التالية","per.tapDay":"اضغط على اليوم لتكتب ماذا عملت.","per.mine":"سجلته أنا","per.differs":"مختلف عن المكتب","per.st.draft":"لم يُرسل بعد","per.st.submitted":"أُرسل — بانتظار الاعتماد","per.st.approved":"معتمد ✓","per.st.partial":"معتمد — تغيّرت بعض الأيام","per.st.returned":"أُعيد — راجع أيامك","per.reason":"السبب","per.changes":"أيام غيّرها المكتب","per.changeLine":"كتبتَ {mine} ← المكتب: {final}","per.send":"أرسل شهري","per.sendHelp":"راجع أيامك ثم أرسلها. بعد الإرسال لا يمكنك تغييرها.","per.sentOk":"أُرسل شهرك","per.sentSub":"سيراجعه مشرفك.","per.waiting":"أُرسل. لا يمكنك تغيير هذه الأيام إلا إذا أعادها المكتب.","per.locked":"معتمد. هذه الأيام مغلقة.","per.remind":"فترتك تنتهي يوم {date}. راجع أيامك وأرسل شهرك.","per.alert.approved":"اعتُمدت فترتك {from} – {to} ✓","per.alert.partial":"اعتُمدت فترتك {from} – {to}. غيّر المكتب {n} أيام — انظر أيامي.","per.alert.returned":"أُعيدت فترتك {from} – {to}: {reason}","per.toast.approved":"اعتُمد شهرك ✓","per.toast.partial":"اعتُمد شهرك — تغيّرت بعض الأيام","per.toast.returned":"أُعيد شهرك — افتح أيامي","day.q":"ماذا عملت في هذا اليوم؟","day.office":"سجل المكتب: {c}","day.mineNow":"كتبتَ: {c}","day.note":"ملاحظة (اختياري)","day.savedOk":"حُفظ اليوم","day.clearedOk":"حُذف ما كتبته","day.clear":"احذف ما كتبته","tr.code.AL":"إجازة","rs.missing":"أيام ناقصة","rs.wrongCode":"نوع اليوم غير صحيح","rs.noNote":"أضف ملاحظة للأيام المعدلة","rs.dates":"راجع تواريخ العمل","rs.other":"أخرى","login.no":"اكتب رقمك الوظيفي","login.noHelp":"تجده في بطاقتك أو عقدك (مثل E1001).","login.noLabel":"الرقم الوظيفي","login.go":"دخول","login.notFound":"لا يوجد أحد بهذا الرقم. تأكد منه أو اسأل المكتب.","login.noEmpty":"اكتب رقمك الوظيفي أولًا.","login.useOffice":"هذا الرقم له حساب مكتب: ارجع واختر «المكتب».","pay.off":"قسائم الراتب لا تظهر في تطبيق الفني. اسأل المكتب.","up.phaseQ":"ماذا تعمل الآن؟","up.ph.rigup":"🏗 تركيب المعدات","up.ph.pickup":"⬆ رفع الأنابيب","up.ph.running":"⬇ إنزال الأنابيب","up.ph.cementing":"🧱 التسميت","up.ph.rigdown":"🔧 فك المعدات","up.ph.other":"➕ عمل آخر","up.jointsOpt":"عدد الوصلات (اختياري)","up.jointsNone":"—","up.jointsClear":"بدون وصلات","up.note":"ملاحظة (اختياري)","up.notePh":"اكتب، أو اضغط 🎤 وتكلم","up.mic":"سجّل الملاحظة بصوتك","up.micOn":"أسمعك… اضغط مرة أخرى للإيقاف","up.photoOpt":"📷 أضف صورة (اختياري)","up.photoAdded":"📷 أُضيفت الصورة ✓","up.photoDel":"حذف الصورة","up.need.spare":"🔩 قطعة غيار","up.whichSpare":"أي قطعة غيار؟","up.it.dies":"أسنان الفك","up.it.seals":"جوانات","up.it.couplings":"وصلات","up.it.hoses":"خراطيم","up.last":"آخر تحديثاتي","up.k.start":"بدأت العمل","up.k.finish":"انتهيت","up.photoBig":"الصورة كبيرة جدًا. حاول مرة أخرى."},"en":{"lang.title":"Choose language","lang.switch":"العربية","lang.switchLabel":"Switch language to Arabic","login.keep":"Keep me signed in","login.office":"Office sign-in","back":"Back","hello":"Hello {name}","home.job":"My job","home.days":"My days","home.leave":"Leave","home.certs":"My certificates","home.pay":"My payslip","home.help":"Help","saved":"Saved","saved.label":"Saved on the phone. We will send it later","sent":"Sent","sent.label":"Everything is sent","offline":"No internet","offline.later":"No internet. We will send it later.","done":"Done ✓","done.ok":"OK","job.title":"My job","job.none":"No job for you now","job.noneHelp":"Ask the office","job.next":"Your next job","job.today":"Your job today","job.rig":"Rig","job.client":"Client","job.dates":"Dates","job.status":"Status","job.map":"Directions","job.mapLabel":"Open directions in maps","job.start":"Start of work","job.finish":"Finished","job.startsOn":"Starts {date}","job.started":"Started at {t}","job.dayDone":"Day done {a} – {b}","job.startOk":"Start saved","job.finishOk":"Finish saved","st.Planned":"Planned","st.Mobilizing":"Getting ready","st.In Progress":"In progress","st.Standby":"Waiting","st.Completed":"Finished","st.Cancelled":"Cancelled","days.title":"My days","days.prev":"Previous period","days.next":"Next period","days.total":"Total","days.work":"Work days","days.leave":"Leave","days.sick":"Sick","days.off":"Off","days.absent":"Absent","days.empty":"Not logged","days.legend":"Colour guide","leave.title":"Leave","leave.new":"Ask for leave","leave.mine":"My requests","leave.none":"No requests","leave.step":"Step {n} of 3","leave.type":"Which leave?","leave.Annual":"Annual","leave.Sick":"Sick","leave.from":"From which day?","leave.to":"Until which day?","leave.check":"Check and send","leave.days":"{n} days","leave.left":"Left: {n} days","leave.send":"Send","leave.sentOk":"Request sent","leave.sentSub":"The office will answer","leave.st.Pending":"Waiting","leave.st.Approved":"Approved","leave.st.Rejected":"Not approved","leave.st.Cancelled":"Cancelled","cal.prev":"Previous month","cal.next":"Next month","certs.title":"My certificates","certs.none":"No certificates","certs.photo":"Take photo","certs.photoLabel":"Take a photo of the {kind} certificate","certs.new":"New certificate","certs.pick":"Which certificate?","certs.expires":"Ends {date}","certs.noDate":"No date","certs.st.expired":"Expired","certs.st.d7":"Ends very soon","certs.st.d30":"Ends soon","certs.st.d60":"Ends in 2 months","certs.st.ok":"Valid","certs.st.none":"No date","certs.sent":"Photo sent. Office will check","certs.sentOk":"Photo sent","certs.busy":"Preparing…","certs.bad":"Could not read the photo. Try again","pay.title":"My payslip","pay.none":"No payslip yet","pay.net":"Net","pay.open":"Open payslip","help.title":"Help","help.call":"Call the office","help.wa":"WhatsApp the office","help.out":"Sign out","help.tip1":"Press “Start” when work begins","help.tip2":"Press “Finish” at day end","help.tip3":"No internet? We save and send later","alert.cert.expired":"{kind} certificate expired","alert.cert.soon":"{kind} certificate ends {date}","alert.leave.Approved":"Your leave is approved","alert.leave.Rejected":"Your leave is not approved","alert.ok":"OK","err.closed":"This day is closed. Ask the office","err.notAllowed":"Not allowed. Ask the office","err.generic":"Something went wrong. Try again","up.title":"Job updates","up.progress":"Progress","up.delay":"Delay","up.hse":"Safety","up.help":"I need something","up.jointsQ":"How many joints today?","up.jointsN":"{n} joints","up.minus":"Less","up.plus":"More","up.send":"Send","up.cancel":"Cancel","up.why":"Why the delay?","up.howLong":"How long?","up.dur":"{h} h {m} min","up.dr.weather":"Weather","up.dr.rig":"Rig not ready","up.dr.equipment":"Equipment problem","up.dr.client":"Client decision","up.dr.waiting":"Waiting on materials","up.dr.other":"Other reason","up.whatHse":"What happened?","up.ht.incident":"Incident","up.ht.nearMiss":"Near miss","up.ht.observation":"Observation","up.photoQ":"Add a photo if you can (optional)","up.photo":"Take a photo and send","up.noPhoto":"Send without photo","up.needQ":"What do you need?","up.need.tool":"🔧 A tool","up.need.person":"👷 A person","up.whichTool":"Which tool?","up.whichPerson":"Who do you need?","up.it.tongs":"Power tongs","up.it.elevator":"Elevator","up.it.slips":"Slips","up.it.torque":"Torque gauge","up.it.spares":"Spare parts","up.it.other":"Something else","up.it.supervisor":"Supervisor","up.it.operator":"Operator","up.it.mechanic":"Mechanic","up.it.medic":"Medic","up.ok.progress":"Progress saved","up.ok.delay":"Delay saved","up.ok.hse":"Safety report sent","up.ok.help":"Request sent","up.sub.hse":"Safety will review it","up.sub.help":"The office will answer you","up.mine":"Sent today","up.st.Open":"Waiting for office","up.st.Done":"Done ✓","link.none":"This phone is not linked to the office yet: what you save stays here only, and office certificates will not reach you. Ask the office to invite you.","tr.code.P":"Work","tr.code.SL":"Sick","tr.code.OFF":"Off","tr.code.AB":"Absent","tr.empty":"Nothing recorded","login.empty":"No employees yet. Ask the office to add you","inst.title":"Put the app on your screen","inst.sub":"Only once. Then open it with one tap like any app.","inst.android":"Android (Chrome)","inst.a1":"Open the menu ⋮ at the top","inst.a2":"Choose “Add to Home screen” or “Install app”","inst.a3":"Tap “Add”. The icon is now on your screen","inst.iphone":"iPhone (Safari)","inst.i1":"Tap the Share button ⬆ at the bottom","inst.i2":"Choose “Add to Home Screen”","inst.i3":"Tap “Add” at the top right","inst.ok":"Got it, continue","inst.help":"Put the app on your screen","login.offline":"No internet connection. Connect, then try again.","login.badLink":"This link no longer works. Ask the office for a new one.","per.range":"{from} – {to}","per.prev":"Previous period","per.next":"Next period","per.tapDay":"Tap a day to write what you did.","per.mine":"recorded by me","per.differs":"differs from office","per.st.draft":"Not sent yet","per.st.submitted":"Sent — waiting for approval","per.st.approved":"Approved ✓","per.st.partial":"Approved — some days changed","per.st.returned":"Returned — please check","per.reason":"Reason","per.changes":"Days the office changed","per.changeLine":"you wrote {mine} → office: {final}","per.send":"Send my month","per.sendHelp":"Check your days, then send. After sending you cannot change them.","per.sentOk":"Your month was sent","per.sentSub":"Your supervisor will check it.","per.waiting":"Sent. You cannot change these days unless the office returns them.","per.locked":"Approved. These days are closed.","per.remind":"Your period ends on {date}. Check your days and send your month.","per.alert.approved":"Your period {from} – {to} was approved ✓","per.alert.partial":"Your period {from} – {to} was approved. The office changed {n} days — see My days.","per.alert.returned":"Your period {from} – {to} was returned: {reason}","per.toast.approved":"Your month was approved ✓","per.toast.partial":"Your month was approved — some days changed","per.toast.returned":"Your month was returned — open My days","day.q":"What did you do on this day?","day.office":"Office record: {c}","day.mineNow":"You wrote: {c}","day.note":"Note (optional)","day.savedOk":"Day saved","day.clearedOk":"Your entry was removed","day.clear":"Remove my entry","tr.code.AL":"Leave","rs.missing":"Days are missing","rs.wrongCode":"Wrong day type","rs.noNote":"Add a note for the changed days","rs.dates":"Check the job dates","rs.other":"Other","login.no":"Type your employee number","login.noHelp":"It is on your ID card or contract (for example E1001).","login.noLabel":"Employee number","login.go":"Enter","login.notFound":"No one has this number. Check it, or ask the office.","login.noEmpty":"Type your employee number first.","login.useOffice":"This number has an office account: go back and choose Office.","pay.off":"Payslips are not shown in the technician app. Ask the office.","up.phaseQ":"What are you doing now?","up.ph.rigup":"🏗 Rig up","up.ph.pickup":"⬆ Picking up","up.ph.running":"⬇ Running","up.ph.cementing":"🧱 Cementing","up.ph.rigdown":"🔧 Rig down","up.ph.other":"➕ Other work","up.jointsOpt":"Joints (optional)","up.jointsNone":"—","up.jointsClear":"No joints","up.note":"Note (optional)","up.notePh":"Type, or press 🎤 and speak","up.mic":"Speak the note","up.micOn":"Listening… press again to stop","up.photoOpt":"📷 Add a photo (optional)","up.photoAdded":"📷 Photo added ✓","up.photoDel":"Remove photo","up.need.spare":"🔩 A spare part","up.whichSpare":"Which spare part?","up.it.dies":"Dies","up.it.seals":"Seals","up.it.couplings":"Couplings","up.it.hoses":"Hoses","up.last":"My last updates","up.k.start":"Work started","up.k.finish":"Work finished","up.photoBig":"The photo is too big. Try again."}};
-  const F = (k, v) => { const s = (FT[lang()] || FT.en)[k] ?? FT.en[k] ?? k; return v ? s.replace(/\{(\w+)\}/g, (_, x) => (v[x] ?? '')) : s; };
+  const F = (k, v) => { const s = C.termText(lang(), k, (FT[lang()] || FT.en)[k] ?? FT.en[k] ?? k, 'field'); return v ? s.replace(/\{(\w+)\}/g, (_, x) => (v[x] ?? '')) : s; };
   const FPAGES = ['home', 'job', 'days', 'leave', 'certs', 'help', 'pay'];
   ui.f = { install: false, done: null, no: '', err: '', keep: false, leave: null, days: '', certKind: null, busy: false, up: null, dayEdit: null };
   const KEEP = 'ops:keep';
