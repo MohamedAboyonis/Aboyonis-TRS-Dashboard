@@ -1,0 +1,332 @@
+{
+  "id": "generic",
+  "version": 1,
+  "order": 99,
+  "icon": "🧩",
+  "name": {
+    "en": "Other field (general)",
+    "ar": "مجال آخر (عام)"
+  },
+  "desc": {
+    "en": "Plain words for any field service company: sites, jobs, crews, timesheets, equipment and leave.",
+    "ar": "مصطلحات عامة لأي شركة خدمات ميدانية: مواقع، مهام، طواقم، دوام، معدات وإجازات."
+  },
+  "tagline": {
+    "en": "Field operations",
+    "ar": "العمليات الميدانية"
+  },
+  "subIndustries": [],
+  "modules": [
+    "dashboard",
+    "notif",
+    "wbs",
+    "timesheet",
+    "approvals",
+    "summary",
+    "analytics",
+    "people",
+    "crew",
+    "clients",
+    "finance",
+    "payroll",
+    "whatsapp",
+    "io",
+    "equipment",
+    "hse",
+    "smart",
+    "settings"
+  ],
+  "terms": {
+    "rig": {
+      "en": {
+        "one": "Site",
+        "many": "Sites"
+      },
+      "ar": {
+        "one": "موقع",
+        "many": "مواقع"
+      }
+    },
+    "wbs": {
+      "en": {
+        "one": "Job code"
+      },
+      "ar": {
+        "one": "رمز العمل"
+      }
+    },
+    "pob": {
+      "en": {
+        "one": "On site"
+      }
+    }
+  },
+  "strings": {
+    "ui": {
+      "nav.wbs": {
+        "en": "Jobs",
+        "ar": "المهام"
+      },
+      "fleet.title": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "rep.fleet": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "fleet.sizes": {
+        "en": "Sites by category",
+        "ar": "المواقع حسب الفئة"
+      },
+      "wbs.rigs": {
+        "en": "Sites & job codes",
+        "ar": "المواقع ورموز العمل"
+      },
+      "f.size": {
+        "en": "Category",
+        "ar": "الفئة"
+      },
+      "f.sizes": {
+        "en": "Category",
+        "ar": "الفئة"
+      },
+      "k.bySize": {
+        "en": "Jobs by category",
+        "ar": "المهام حسب الفئة"
+      },
+      "an.size": {
+        "en": "Jobs by category",
+        "ar": "المهام حسب الفئة"
+      },
+      "grp.Rig": {
+        "en": "Sites",
+        "ar": "المواقع"
+      },
+      "fu.ph.rigup": {
+        "en": "Set up",
+        "ar": "التجهيز"
+      },
+      "fu.ph.pickup": {
+        "en": "Preparation",
+        "ar": "التحضير"
+      },
+      "fu.ph.running": {
+        "en": "Main work",
+        "ar": "العمل الرئيسي"
+      },
+      "fu.ph.cementing": {
+        "en": "Finishing",
+        "ar": "الإنهاء"
+      },
+      "fu.ph.rigdown": {
+        "en": "Pack up",
+        "ar": "الفك والمغادرة"
+      },
+      "fu.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "fu.it.elevator": {
+        "en": "Lifting gear",
+        "ar": "معدات رفع"
+      },
+      "fu.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "fu.it.torque": {
+        "en": "Measuring tools",
+        "ar": "أدوات قياس"
+      },
+      "fu.it.dies": {
+        "en": "Consumables",
+        "ar": "مستهلكات"
+      },
+      "fu.it.seals": {
+        "en": "Seals",
+        "ar": "جوانات"
+      },
+      "fu.it.couplings": {
+        "en": "Fittings",
+        "ar": "وصلات"
+      },
+      "sk.listHelp": {
+        "en": "Your own list, one per line — for example supervisor, technician, driver, helper. Used in People, crew planning and Dispatch.",
+        "ar": "قائمتكم الخاصة، مهارة في كل سطر — مثل مشرف، فني، سائق، مساعد. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."
+      },
+      "ai.askPh": {
+        "en": "e.g. Who is free next week? Which jobs are late?",
+        "ar": "مثال: من المتاح الأسبوع القادم؟ ما المهام المتأخرة؟"
+      },
+      "f.joints": {
+        "en": "Units done",
+        "ar": "الوحدات المنجزة"
+      },
+      "k.jph": {
+        "en": "Units / hr",
+        "ar": "وحدة / ساعة"
+      },
+      "fu.joints": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "jm.joints": {
+        "en": "Units",
+        "ar": "الوحدات"
+      },
+      "ct.u.joint": {
+        "en": "Per unit",
+        "ar": "لكل وحدة"
+      },
+      "set.sizes": {
+        "en": "Size / category values",
+        "ar": "قيم المقاس / الفئة"
+      }
+    },
+    "field": {
+      "up.ph.rigup": {
+        "en": "🧰 Set up",
+        "ar": "🧰 التجهيز"
+      },
+      "up.ph.pickup": {
+        "en": "📐 Preparation",
+        "ar": "📐 التحضير"
+      },
+      "up.ph.running": {
+        "en": "🔨 Main work",
+        "ar": "🔨 العمل الرئيسي"
+      },
+      "up.ph.cementing": {
+        "en": "✅ Finishing",
+        "ar": "✅ الإنهاء"
+      },
+      "up.ph.rigdown": {
+        "en": "📦 Pack up",
+        "ar": "📦 الفك والمغادرة"
+      },
+      "up.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "up.it.elevator": {
+        "en": "Lifting gear",
+        "ar": "معدات رفع"
+      },
+      "up.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "up.it.torque": {
+        "en": "Measuring tools",
+        "ar": "أدوات قياس"
+      },
+      "up.jointsQ": {
+        "en": "How many units today?",
+        "ar": "كم وحدة اليوم؟"
+      },
+      "up.jointsN": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "up.jointsOpt": {
+        "en": "Units done (optional)",
+        "ar": "الوحدات المنجزة (اختياري)"
+      },
+      "up.jointsClear": {
+        "en": "None",
+        "ar": "بدون"
+      }
+    }
+  },
+  "defaults": {
+    "sizes": [
+      "Small",
+      "Medium",
+      "Large"
+    ],
+    "skills": [
+      "Supervisor",
+      "Technician",
+      "Driver",
+      "Helper"
+    ],
+    "crewCertKinds": [
+      "First aid",
+      "Fire safety"
+    ],
+    "tbmTemplates": [
+      {
+        "id": "tbm_g_general",
+        "topic": {
+          "en": "Job safety briefing",
+          "ar": "إحاطة السلامة للعمل"
+        },
+        "hazards": {
+          "en": "Site-specific hazards, traffic, manual handling",
+          "ar": "مخاطر الموقع، الحركة المرورية، المناولة اليدوية"
+        },
+        "controls": {
+          "en": "Walk the site, agree stop-work signals, right PPE",
+          "ar": "جولة في الموقع، الاتفاق على إشارة إيقاف العمل، معدات الوقاية المناسبة"
+        }
+      }
+    ]
+  },
+  "kpis": [
+    "activeJobs",
+    "certsExpiring"
+  ],
+  "compliance": [
+    "certificate expiry",
+    "equipment maintenance due"
+  ],
+  "reports": [
+    "Daily operations report",
+    "Timesheet period"
+  ],
+  "demo": {
+    "company": {
+      "en": "Fieldwise Services (demo)",
+      "ar": "فيلدوايز للخدمات (تجريبي)"
+    },
+    "sites": [
+      {
+        "code": "SITEA",
+        "en": "Site A",
+        "ar": "موقع أ"
+      },
+      {
+        "code": "SITEB",
+        "en": "Site B",
+        "ar": "موقع ب"
+      },
+      {
+        "code": "SITEC",
+        "en": "Site C",
+        "ar": "موقع ج"
+      },
+      {
+        "code": "BASE",
+        "en": "Main base",
+        "ar": "القاعدة الرئيسية"
+      }
+    ],
+    "positions": [
+      "Technician",
+      "Technician",
+      "Helper"
+    ],
+    "equipment": [
+      "Service van",
+      "Generator",
+      "Tool kit"
+    ],
+    "notes": [
+      "Routine service visit.",
+      "Installation work.",
+      "Inspection round."
+    ],
+    "safety": "Job safety briefing before starting."
+  }
+}

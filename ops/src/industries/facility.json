@@ -1,0 +1,439 @@
+{
+  "id": "facility",
+  "version": 1,
+  "order": 3,
+  "icon": "🏢",
+  "name": {
+    "en": "Facility Management & Maintenance",
+    "ar": "إدارة المرافق والصيانة"
+  },
+  "desc": {
+    "en": "Buildings and sites, work orders, preventive maintenance of assets, field teams and service contracts.",
+    "ar": "المباني والمواقع، أوامر العمل، الصيانة الوقائية للأصول، الفرق الميدانية وعقود الخدمة."
+  },
+  "tagline": {
+    "en": "Facility Management & Maintenance",
+    "ar": "إدارة المرافق والصيانة"
+  },
+  "_review": "Starting point only. Work orders reuse the jobs module, preventive maintenance reuses equipment maintenance, and service contracts reuse client contracts. There is no SLA timer yet.",
+  "subIndustries": [
+    {
+      "id": "hard-fm",
+      "name": {
+        "en": "Hard services (MEP, HVAC)",
+        "ar": "الخدمات الفنية (كهروميكانيك وتكييف)"
+      }
+    },
+    {
+      "id": "soft-fm",
+      "name": {
+        "en": "Soft services (cleaning, security)",
+        "ar": "الخدمات العامة (نظافة وأمن)"
+      }
+    },
+    {
+      "id": "integrated",
+      "name": {
+        "en": "Integrated FM",
+        "ar": "إدارة مرافق متكاملة"
+      }
+    }
+  ],
+  "modules": [
+    "dashboard",
+    "notif",
+    "wbs",
+    "timesheet",
+    "approvals",
+    "summary",
+    "analytics",
+    "people",
+    "crew",
+    "clients",
+    "finance",
+    "payroll",
+    "whatsapp",
+    "io",
+    "equipment",
+    "hse",
+    "smart",
+    "settings"
+  ],
+  "terms": {
+    "rig": {
+      "en": {
+        "one": "Site",
+        "many": "Sites"
+      },
+      "ar": {
+        "one": "موقع",
+        "many": "مواقع"
+      }
+    },
+    "wbs": {
+      "en": {
+        "one": "WO no."
+      },
+      "ar": {
+        "one": "رقم أمر العمل"
+      }
+    },
+    "job": {
+      "en": {
+        "one": "Work order",
+        "many": "Work orders"
+      }
+    },
+    "pob": {
+      "en": {
+        "one": "Staff on site"
+      }
+    }
+  },
+  "strings": {
+    "ui": {
+      "nav.wbs": {
+        "en": "Work orders",
+        "ar": "أوامر العمل"
+      },
+      "nav.s.wbs": {
+        "en": "Work orders",
+        "ar": "أوامر العمل"
+      },
+      "wbs.new": {
+        "en": "New work order",
+        "ar": "أمر عمل جديد"
+      },
+      "tk.newJob": {
+        "en": "New work order",
+        "ar": "أمر عمل جديد"
+      },
+      "fleet.title": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "rep.fleet": {
+        "en": "Sites board",
+        "ar": "لوحة المواقع"
+      },
+      "fleet.sizes": {
+        "en": "Sites by priority",
+        "ar": "المواقع حسب الأولوية"
+      },
+      "wbs.rigs": {
+        "en": "Sites & WO numbers",
+        "ar": "المواقع وأرقام أوامر العمل"
+      },
+      "f.size": {
+        "en": "Priority",
+        "ar": "الأولوية"
+      },
+      "f.sizes": {
+        "en": "Priority",
+        "ar": "الأولوية"
+      },
+      "k.bySize": {
+        "en": "Work orders by priority",
+        "ar": "أوامر العمل حسب الأولوية"
+      },
+      "an.size": {
+        "en": "Work orders by priority",
+        "ar": "أوامر العمل حسب الأولوية"
+      },
+      "grp.Rig": {
+        "en": "Sites",
+        "ar": "المواقع"
+      },
+      "fu.ph.rigup": {
+        "en": "Arrive on site",
+        "ar": "الوصول للموقع"
+      },
+      "fu.ph.pickup": {
+        "en": "Diagnose",
+        "ar": "التشخيص"
+      },
+      "fu.ph.running": {
+        "en": "Repair / service",
+        "ar": "الإصلاح / الخدمة"
+      },
+      "fu.ph.cementing": {
+        "en": "Test & hand over",
+        "ar": "الاختبار والتسليم"
+      },
+      "fu.ph.rigdown": {
+        "en": "Clean up & leave",
+        "ar": "التنظيف والمغادرة"
+      },
+      "fu.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "fu.it.elevator": {
+        "en": "Ladder / access",
+        "ar": "سلم / معدات وصول"
+      },
+      "fu.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "fu.it.torque": {
+        "en": "Meter / tester",
+        "ar": "جهاز قياس / فحص"
+      },
+      "fu.it.dies": {
+        "en": "Filters",
+        "ar": "فلاتر"
+      },
+      "fu.it.seals": {
+        "en": "Seals & gaskets",
+        "ar": "جوانات"
+      },
+      "fu.it.couplings": {
+        "en": "Fittings",
+        "ar": "وصلات"
+      },
+      "sk.listHelp": {
+        "en": "Your own list, one per line — for example HVAC technician, electrician, plumber, cleaner, supervisor. Used in People, crew planning and Dispatch.",
+        "ar": "قائمتكم الخاصة، مهارة في كل سطر — مثل فني تكييف، كهربائي، سباك، عامل نظافة، مشرف. تُستخدم في الموظفين وتخطيط الطاقم والإرسال."
+      },
+      "ai.askPh": {
+        "en": "e.g. Who can take the HVAC work order at Site 3? Which sites have overdue maintenance?",
+        "ar": "مثال: من يأخذ أمر عمل التكييف في موقع 3؟ ما المواقع التي تأخرت صيانتها؟"
+      },
+      "f.joints": {
+        "en": "Units done",
+        "ar": "الوحدات المنجزة"
+      },
+      "k.jph": {
+        "en": "Units / hr",
+        "ar": "وحدة / ساعة"
+      },
+      "fu.joints": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "jm.joints": {
+        "en": "Units",
+        "ar": "الوحدات"
+      },
+      "ct.u.joint": {
+        "en": "Per unit",
+        "ar": "لكل وحدة"
+      },
+      "set.sizes": {
+        "en": "Size / category values",
+        "ar": "قيم المقاس / الفئة"
+      },
+      "set.wbsPattern": {
+        "en": "WO number pattern",
+        "ar": "نمط رقم أمر العمل"
+      },
+      "setup.sites": {
+        "en": "Sites (with WO numbers)",
+        "ar": "المواقع (مع أرقام أوامر العمل)"
+      }
+    },
+    "field": {
+      "up.ph.rigup": {
+        "en": "🚐 Arrive on site",
+        "ar": "🚐 الوصول للموقع"
+      },
+      "up.ph.pickup": {
+        "en": "🔍 Diagnose",
+        "ar": "🔍 التشخيص"
+      },
+      "up.ph.running": {
+        "en": "🔧 Repair / service",
+        "ar": "🔧 الإصلاح / الخدمة"
+      },
+      "up.ph.cementing": {
+        "en": "✅ Test & hand over",
+        "ar": "✅ الاختبار والتسليم"
+      },
+      "up.ph.rigdown": {
+        "en": "🧹 Clean up & leave",
+        "ar": "🧹 التنظيف والمغادرة"
+      },
+      "up.it.tongs": {
+        "en": "Power tools",
+        "ar": "عدد كهربائية"
+      },
+      "up.it.elevator": {
+        "en": "Ladder / access",
+        "ar": "سلم / معدات وصول"
+      },
+      "up.it.slips": {
+        "en": "Hand tools",
+        "ar": "عدد يدوية"
+      },
+      "up.it.torque": {
+        "en": "Meter / tester",
+        "ar": "جهاز قياس / فحص"
+      },
+      "job.title": {
+        "en": "My work order",
+        "ar": "أمر عملي"
+      },
+      "home.job": {
+        "en": "My work order",
+        "ar": "أمر عملي"
+      },
+      "up.jointsQ": {
+        "en": "How many units today?",
+        "ar": "كم وحدة اليوم؟"
+      },
+      "up.jointsN": {
+        "en": "{n} units",
+        "ar": "{n} وحدة"
+      },
+      "up.jointsOpt": {
+        "en": "Units done (optional)",
+        "ar": "الوحدات المنجزة (اختياري)"
+      },
+      "up.jointsClear": {
+        "en": "None",
+        "ar": "بدون"
+      }
+    }
+  },
+  "defaults": {
+    "sizes": [
+      "P1 · Emergency",
+      "P2 · Urgent",
+      "P3 · Routine",
+      "P4 · Planned"
+    ],
+    "skills": [
+      "HVAC technician",
+      "Electrician",
+      "Plumber",
+      "Carpenter",
+      "Painter",
+      "Cleaner",
+      "Security guard",
+      "Supervisor"
+    ],
+    "crewCertKinds": [
+      "Electrical safety",
+      "Working at height",
+      "Refrigerant handling",
+      "First aid",
+      "Fire safety"
+    ],
+    "tbmTemplates": [
+      {
+        "id": "tbm_f_loto",
+        "topic": {
+          "en": "Isolation & lock-out",
+          "ar": "العزل والقفل (LOTO)"
+        },
+        "hazards": {
+          "en": "Electric shock, unexpected start-up",
+          "ar": "الصعق الكهربائي، التشغيل المفاجئ"
+        },
+        "controls": {
+          "en": "Isolate, lock, tag and test before work",
+          "ar": "اعزل واقفل وعلّق البطاقة واختبر قبل العمل"
+        }
+      },
+      {
+        "id": "tbm_f_ladder",
+        "topic": {
+          "en": "Ladders & access",
+          "ar": "السلالم ومعدات الوصول"
+        },
+        "hazards": {
+          "en": "Falls, overreaching",
+          "ar": "السقوط، الميل الزائد"
+        },
+        "controls": {
+          "en": "Inspected ladder, three points of contact, second person to foot it",
+          "ar": "سلم مفحوص، ثلاث نقاط تلامس، شخص ثانٍ يثبّت السلم"
+        }
+      },
+      {
+        "id": "tbm_f_occupied",
+        "topic": {
+          "en": "Working in occupied buildings",
+          "ar": "العمل في مبانٍ مأهولة"
+        },
+        "hazards": {
+          "en": "Public near the work, trip hazards, noise",
+          "ar": "وجود الجمهور قرب العمل، مخاطر التعثر، الضوضاء"
+        },
+        "controls": {
+          "en": "Barriers and signs, keep routes clear, agree times with the site",
+          "ar": "حواجز ولافتات، إبقاء الممرات خالية، الاتفاق على الأوقات مع الموقع"
+        }
+      }
+    ],
+    "review": {
+      "skills": "needs-domain-expert",
+      "crewCertKinds": "needs-domain-expert",
+      "tbmTemplates": "needs-domain-expert",
+      "sizes": "priority buckets — align with the contract's response times"
+    }
+  },
+  "kpis": [
+    "activeJobs",
+    "maintDue",
+    "certsExpiring",
+    "hseDaysLti"
+  ],
+  "compliance": [
+    "preventive maintenance due (equipment maintenance)",
+    "asset certificates",
+    "technician certificate expiry"
+  ],
+  "reports": [
+    "Daily operations report",
+    "Work orders per site / priority",
+    "Timesheet period",
+    "HSE monthly report"
+  ],
+  "demo": {
+    "company": {
+      "en": "Bluegate Facility Services (demo)",
+      "ar": "بلوغيت لخدمات المرافق (تجريبي)"
+    },
+    "sites": [
+      {
+        "code": "SITE3",
+        "en": "Site 3 · Riverside Offices",
+        "ar": "موقع 3 · مكاتب ريفرسايد"
+      },
+      {
+        "code": "SITE7",
+        "en": "Site 7 · Maple Mall",
+        "ar": "موقع 7 · مول مابل"
+      },
+      {
+        "code": "SITE9",
+        "en": "Site 9 · Elm Clinic",
+        "ar": "موقع 9 · عيادة إلم"
+      },
+      {
+        "code": "DEPOT",
+        "en": "Service depot",
+        "ar": "مستودع الخدمة"
+      }
+    ],
+    "positions": [
+      "HVAC technician",
+      "Electrician",
+      "Plumber"
+    ],
+    "equipment": [
+      "Chiller 2",
+      "AHU-4",
+      "Fire pump",
+      "Standby generator"
+    ],
+    "notes": [
+      "Quarterly chiller service.",
+      "Lighting repair, level 2.",
+      "Water leak in clinic room 4."
+    ],
+    "safety": "Isolate and lock out before opening any panel. Keep public routes clear."
+  }
+}
