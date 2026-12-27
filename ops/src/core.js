@@ -531,8 +531,118 @@ const OpsCore = (() => {
     'al.k.hse': 'السلامة', 'al.hseOverdue': '{ref}: الإجراء التصحيحي "{text}" كان موعده {date} (متأخر {n} يوم)', 'al.hseOpen': '{ref}: بلاغ سلامة بتاريخ {date} بانتظار المراجعة',
     'sm.shiftHours': 'طول الوردية لحساب ساعات العمل (ساعات)',
   });
+  // industry packs: onboarding and settings
+  Object.assign(I18N.en, {
+    'ind.pickTitle': 'What does your company do?', 'ind.pickBody': 'Choose your field. The app uses its words, menu and starting lists. You can change everything later in Settings.',
+    'ind.pickBtn': 'Use this field', 'ind.later': 'Decide later (Oil & Gas words for now)', 'ind.sub': 'Speciality (optional)', 'ind.subNone': '— none —',
+    'ind.title': 'Field of work (industry)', 'ind.help': 'Words, menu pages and starting lists follow the field. Data is never deleted: changing the field later only adds lists and changes words.',
+    'ind.field': 'Field', 'ind.save': 'Save field settings', 'ind.saved': 'Field settings saved',
+    'ind.changeWarn': 'Change the field to "{to}"?\n\nWords and menu pages will change and the new field\'s lists will be added. No job, person, timesheet or record is deleted. You can switch back at any time.',
+    'ind.modules': 'Menu pages', 'ind.modulesHelp': 'Hidden pages leave the menu only. Their data stays, and server permissions do not change. Dashboard, Notifications and Settings are always shown.',
+    'ind.terms': 'Words', 'ind.termsHelp': 'Leave a box empty to keep the field\'s word.', 'ind.one': 'one', 'ind.many': 'many',
+    'ind.t.rig': 'Rig / site', 'ind.t.wbs': 'WBS (job code)', 'ind.t.pob': 'POB (people on site)', 'ind.t.job': 'Job', 'ind.t.crew': 'Crew', 'ind.t.client': 'Client',
+    'ind.review': 'Starting lists for this field are a draft: review them with someone from the field before relying on them.',
+    'ind.demo': 'Show demo data for this field', 'ind.demoHelp': 'Only for the demo company: replaces its demo data with fictional data for the field.', 'ind.demoConfirm': 'Replace the demo company\'s data with demo data for "{to}"?',
+    'ind.lists': 'Starting lists', 'ind.listsHelp': 'Added for this field: skills, certificates, toolbox talks and size / priority values.',
+  });
+  Object.assign(I18N.ar, {
+    'ind.pickTitle': 'ما مجال عمل شركتك؟', 'ind.pickBody': 'اختر مجالك. يستخدم التطبيق مصطلحاته وقائمته وقوائمه الأولية، ويمكنك تعديل كل شيء لاحقًا من الإعدادات.',
+    'ind.pickBtn': 'اختيار هذا المجال', 'ind.later': 'لاحقًا (مصطلحات النفط والغاز حاليًا)', 'ind.sub': 'التخصص (اختياري)', 'ind.subNone': '— بدون —',
+    'ind.title': 'مجال العمل', 'ind.help': 'المصطلحات وصفحات القائمة والقوائم الأولية تتبع المجال. لا تُحذف أي بيانات: تغيير المجال لاحقًا يضيف قوائم ويغيّر المصطلحات فقط.',
+    'ind.field': 'المجال', 'ind.save': 'حفظ إعدادات المجال', 'ind.saved': 'تم حفظ إعدادات المجال',
+    'ind.changeWarn': 'تغيير المجال إلى «{to}»؟\n\nستتغير المصطلحات وصفحات القائمة وتُضاف قوائم المجال الجديد. لن تُحذف أي مهمة أو موظف أو دوام أو سجل، ويمكنك الرجوع في أي وقت.',
+    'ind.modules': 'صفحات القائمة', 'ind.modulesHelp': 'الصفحة المخفية تختفي من القائمة فقط؛ بياناتها باقية وصلاحيات الخادم لا تتغير. لوحة المؤشرات والإشعارات والإعدادات تظهر دائمًا.',
+    'ind.terms': 'المصطلحات', 'ind.termsHelp': 'اترك الخانة فارغة لاستخدام مصطلح المجال.', 'ind.one': 'مفرد', 'ind.many': 'جمع',
+    'ind.t.rig': 'الحفار / الموقع', 'ind.t.wbs': 'هيكل العمل (رمز المهمة)', 'ind.t.pob': 'الأفراد بالموقع', 'ind.t.job': 'المهمة', 'ind.t.crew': 'الطاقم', 'ind.t.client': 'العميل',
+    'ind.review': 'القوائم الأولية لهذا المجال مسودة: راجعها مع مختص في المجال قبل الاعتماد عليها.',
+    'ind.demo': 'عرض بيانات تجريبية لهذا المجال', 'ind.demoHelp': 'للشركة التجريبية فقط: يستبدل بياناتها التجريبية ببيانات وهمية لهذا المجال.', 'ind.demoConfirm': 'استبدال بيانات الشركة التجريبية ببيانات تجريبية لمجال «{to}»؟',
+    'ind.lists': 'القوائم الأولية', 'ind.listsHelp': 'أضيفت لهذا المجال: المهارات والشهادات وأحاديث السلامة وقيم المقاس / الأولوية.',
+  });
+  // ---------------------------------------------------------------- industry packs (ops/src/industries/*.json)
+  // One JSON file per field of work: names, terms, modules, default lists and demo data. The core stays one; a pack only
+  // changes words, which pages are shown and the starting lists. A company with no industry is Oil & Gas (the reference
+  // pack, whose words are the app's own words: no change at all for companies saved before packs existed).
+  const INDUSTRIES = /*@INDUSTRIES*/;
+  const BASE_INDUSTRY = 'oil-gas';
+  const ALWAYS_PAGES = ['dashboard', 'notif', 'settings'];
+  const industryById = (id) => INDUSTRIES.find((p) => p.id === id) || null;
+  /** The company's industry id: a missing or unknown value means Oil & Gas (automatic migration, nothing rewritten). */
+  const industryOf = (co) => (co && industryById(co.industry) ? co.industry : BASE_INDUSTRY);
+  const industryPack = (co) => industryById(industryOf(co)) || INDUSTRIES[0];
+  const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /** Display-time word rules for one language: pack terms, then the admin's own renames (company.custom.terms). */
+  function termRules(co, lang) {
+    const pack = industryPack(co), out = [];
+    const terms = { ...(pack.terms || {}) };
+    for (const [k, v] of Object.entries(co?.custom?.terms || {})) if (v && typeof v === 'object') terms[k] = { ...(terms[k] || {}), ...v };
+    const T0 = TERM_SOURCES[lang] || {};
+    for (const [key, byLang] of Object.entries(terms)) {
+      const w = byLang?.[lang]; const src = T0[key];
+      if (!w || !src || !(w.one || w.many)) continue;
+      const one = String(w.one || w.many).trim(), many = String(w.many || w.one).trim();
+      if (!one) continue;
+      if (lang === 'ar') {
+        // Arabic: the stem with an optional article (ال / لل / بال) and the plural ending ات; the article is kept.
+        out.push([new RegExp(`(^|[^\\u0621-\\u064A])(ال|لل|بال|وال)?(${src.ar.map(reEsc).join('|')})(ات)?(?![\\u0621-\\u064A])`, 'g'), (m, pre, art, _w, pl) => {
+          const word = pl ? many : one;
+          if (!art) return pre + word;
+          if (/\s/.test(word)) return pre + ({ ال: '', لل: 'ل', بال: 'ب', وال: 'و' })[art] + word; // "رمز المشروع" takes no article
+          return pre + art + word.replace(/^ال/, '');
+        }]);
+        for (const [re] of src.en || []) out.push([re, () => one]);
+      } else {
+        const fit = (m, word) => (/^[A-Z]{2,}/.test(word) ? word : /^[A-Z]/.test(m) ? word.charAt(0).toUpperCase() + word.slice(1) : word.charAt(0).toLowerCase() + word.slice(1));
+        for (const [re, plural] of src.en) out.push([re, (m) => fit(m, plural ? many : one)]);
+      }
+    }
+    return out;
+  }
+  // The app's own words that packs may rename (English forms are whole words; Arabic forms are stems).
+  const TERM_SOURCES = {
+    en: {
+      rig: { en: [[/\bRigs\b/g, true], [/\brigs\b/g, true], [/\bRig\b/g, false], [/\brig\b/g, false]] },
+      wbs: { en: [[/\bWBS\b/g, false]] },
+      pob: { en: [[/\bPOB\b/g, false]] },
+      job: { en: [[/\bJobs\b/g, true], [/\bjobs\b/g, true], [/\bJob\b/g, false], [/\bjob\b/g, false]] },
+      crew: { en: [[/\bCrews\b/g, true], [/\bcrews\b/g, true], [/\bCrew\b/g, false], [/\bcrew\b/g, false]] },
+      client: { en: [[/\bClients\b/g, true], [/\bclients\b/g, true], [/\bClient\b/g, false], [/\bclient\b/g, false]] },
+    },
+    ar: {
+      rig: { ar: ['حفار'] },
+      wbs: { ar: ['هيكل العمل', 'هيكل عمل'], en: [[/\bWBS\b/g, false]] },
+      pob: { ar: ['الأفراد بالموقع'], en: [[/\bPOB\b/g, false]] },
+      client: { ar: ['عميل'] },
+    },
+  };
+  let activeCo = null, activeRules = { en: null, ar: null }, activeStrings = null;
+  /** Sets the company whose words t() uses (the UI calls this before each render). null or Oil & Gas = the app's own words. */
+  function useIndustry(co) {
+    const id = industryOf(co);
+    const custom = co?.custom?.terms && Object.keys(co.custom.terms).length;
+    if (id === BASE_INDUSTRY && !custom) { activeCo = null; activeRules = { en: null, ar: null }; activeStrings = null; return id; }
+    activeCo = co; activeRules = { en: null, ar: null };
+    activeStrings = industryPack(co).strings || null;
+    return id;
+  }
+  /** Pack words applied to an already translated text (also used by the technician app). */
+  function termText(lang, key, s, group = 'ui') {
+    if (!activeCo) return s;
+    if (group === 'ui' && key.startsWith('ind.')) return s; // the field settings name the app's own words
+    const o = activeStrings?.[group]?.[key]?.[lang];
+    if (o != null) return o;
+    const rules = (activeRules[lang] ??= termRules(activeCo, lang));
+    if (!rules.length || typeof s !== 'string') return s;
+    // {placeholders} are never renamed: only the text between them
+    let r = s.split(/(\{\w+\})/).map((part, i) => { if (i % 2) return part; for (const [re, fn] of rules) part = part.replace(re, fn); return part; }).join('');
+    if (r === s) return s;
+    // "Site / Site" after a rename → "Site"; a word said twice ("رمز رمز المشروع", "code code") once
+    r = r.replace(/(^|\s)(\S+) \2(?=\s|$)/giu, '$1$2');
+    if (lang === 'ar') r = r.replace(/(?:رقم|أرقام) (?=(?:رمز|رقم) )/g, '');
+    return r.replace(/(^|[\s(])([^\s/()]+(?: [^\s/()]+)?) ?\/ ?\2(?=$|[\s),.:·])/giu, '$1$2');
+  }
   const t = (lang, key, vars) => {
     let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+    if (activeCo) s = termText(lang, key, s);
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
     return s;
   };
@@ -4658,6 +4768,103 @@ const OpsCore = (() => {
     return st;
   }
 
+  // ---------------------------------------------------------------- industry packs: apply, pages, demo
+  const sameList = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+  const unionList = (a, b) => { const out = [...(a || [])]; for (const x of b || []) if (!out.some((y) => String(y).toLowerCase() === String(x).toLowerCase())) out.push(x); return out; };
+  /** A company with no clients, sites, jobs or people yet (a fresh start: pack lists may replace the stock lists). */
+  const companyIsEmpty = (co, data) => !(co?.lists?.clients || []).length && !(co?.lists?.sites || []).length && !(data?.jobs || []).length && !(data?.employees || []).length;
+  /**
+   * The company with an industry pack applied (a copy). Lists are only added to, never cleared: a list that is still the
+   * app's stock list is replaced by the pack's list only when `fresh` (an empty company). Data (jobs, people, records)
+   * is never touched, so changing industry later keeps everything.
+   */
+  function applyIndustry(co, id, { sub = '', fresh = false } = {}) {
+    const pack = industryById(id) || industryById(BASE_INDUSTRY);
+    const c = clone(co), L0 = c.lists, d = pack.defaults || {};
+    const stock = defaultCompany().lists;
+    c.industry = pack.id;
+    c.subIndustry = (pack.subIndustries || []).some((x) => x.id === sub) ? sub : '';
+    c.custom = { terms: {}, modules: {}, ...(c.custom || {}) };
+    const packTaglines = INDUSTRIES.map((p) => JSON.stringify(p.tagline || null));
+    if (pack.tagline && (!c.tagline || !L(c.tagline, 'en') || packTaglines.includes(JSON.stringify(c.tagline)))) c.tagline = clone(pack.tagline);
+    const subSkills = (pack.subIndustries || []).find((x) => x.id === c.subIndustry)?.skills || [];
+    const put = (key, list, keyOf = null) => {
+      if (!Array.isArray(list) || !list.length) return;
+      if (fresh && sameList(L0[key], stock[key])) { L0[key] = clone(list); return; }
+      if (keyOf) { const have = new Set((L0[key] || []).map(keyOf)); L0[key] = [...(L0[key] || []), ...clone(list).filter((x) => !have.has(keyOf(x)))]; }
+      else L0[key] = unionList(L0[key], list);
+    };
+    put('sizes', d.sizes);
+    put('skills', [...(d.skills || []), ...subSkills]);
+    put('crewCertKinds', d.crewCertKinds);
+    put('tbmTemplates', d.tbmTemplates, (x) => x.id);
+    return c;
+  }
+  /** Pages the company shows in the menu: the pack's modules, the admin's show/hide choices, and the pages always kept. */
+  function industryPages(co) {
+    const pack = industryPack(co), mods = new Set(pack.modules || []);
+    for (const [pg, on] of Object.entries(co?.custom?.modules || {})) { if (on === true) mods.add(pg); else if (on === false) mods.delete(pg); }
+    for (const pg of ALWAYS_PAGES) mods.add(pg);
+    return mods;
+  }
+  const pageInIndustry = (co, page) => industryPages(co).has(page);
+  /**
+   * Fictional demo data for an industry: the standard demo with every Oil & Gas word, name and code swapped for the
+   * pack's demo words (ids are swapped the same way, so links between records stay whole). Oil & Gas = the standard demo.
+   */
+  function seedIndustry(id, now = new Date()) {
+    const st = seed(now), pack = industryById(id);
+    if (!pack || pack.id === BASE_INDUSTRY || !pack.demo) return st;
+    const dm = pack.demo, d = pack.defaults || {};
+    const S = dm.sites || [], eq = dm.equipment || [], pos = dm.positions || [], notes = dm.notes || [], sizes = d.sizes || [], skills = d.skills || [];
+    const at = (arr, i, dflt) => (arr.length ? arr[i % arr.length] : dflt);
+    // substrings (codes, names) — longest first
+    const sub = [
+      ['RIG101', at(S, 0, {}).code], ['RIG205', at(S, 1, {}).code], ['RIG310', at(S, 2, {}).code], ['rig101', String(at(S, 0, {}).code).toLowerCase()], ['rig205', String(at(S, 1, {}).code).toLowerCase()], ['rig310', String(at(S, 2, {}).code).toLowerCase()],
+      ['Rig 101', at(S, 0, {}).en], ['Rig 205', at(S, 1, {}).en], ['Rig 310', at(S, 2, {}).en], ['حفار 101', at(S, 0, {}).ar], ['حفار 205', at(S, 1, {}).ar], ['حفار 310', at(S, 2, {}).ar],
+      ['Main Base', at(S, 3, {}).en], ['Main base', at(S, 3, {}).en], ['القاعدة الرئيسية', at(S, 3, {}).ar],
+      ['Rig bonus', 'Site allowance'], ['بدل الحفار', 'بدل الموقع'], ['drilling superintendent', 'project manager'],
+      ['Liner / casing running', 'Works package'], ['Running per joint', 'Per unit'], ['Casing running', 'Works package'], ['Conductor running', 'Large works package'], ['Tubing running', 'Service visit'],
+      ['TRS - ', 'OPS - '], ['H2Sawareness', 'Safety'], ['H2S-', 'SAF-'],
+    ].filter(([, b]) => b);
+    // whole values
+    const whole = new Map([
+      ['Power tong 14"', at(eq, 0, 'Equipment 1')], ['CRT 500T', at(eq, 1, 'Equipment 2')], ['Torque-turn system', at(eq, 2, 'Equipment 3')], ['Elevators & slips', at(eq, 3, 'Equipment 4')],
+      ['Power tong', at(eq, 0, 'Equipment 1')], ['Casing running tool', at(eq, 1, 'Equipment 2')], ['Elevator', at(eq, 2, 'Equipment 3')], ['Hydraulic power unit', at(eq, 3, 'Equipment 4')], ['Slips', at(eq, 2, 'Equipment 3')],
+      ['Tong operator', at(skills, 0, 'Technician')], ['CRT operator', at(skills, 1, 'Technician')], ['Torque-turn operator', at(skills, 2, 'Technician')], ['Stabber', at(skills, 3, 'Helper')],
+      ['Tong Operator', at(pos, 0, 'Technician')], ['CRT Operator', at(pos, 1, 'Technician')],
+      ['Run 9 5/8" casing after 13 3/8" cement job.', at(notes, 0, '')], ['7" liner + 4 1/2" tubing completion.', at(notes, 1, '')], ['Workover — pull & run 3 1/2" tubing.', at(notes, 2, '')], ['7" liner run on drill pipe.', at(notes, 0, '')],
+      ['Tool preparation & pressure test at the main base.', 'Tool preparation at the base.'], ['Pressure test exclusion zone.', 'Keep the test area clear.'],
+      ['H2S area — personal monitors mandatory. Pre-job safety meeting 06:00.', dm.safety || ''],
+      ['H2S awareness', at(d.crewCertKinds || [], 1, 'Safety training')], ['Casing', 'Works'],
+      ['Frame contract — casing & tubing running', 'Frame contract'], ['Call-off contract — completions', 'Call-off contract'], ['Workover contract', 'Service contract'],
+      ['Casing running', 'Works package'], ['Conductor running', 'Large works package'], ['Liner / casing running', 'Works package'], ['Tubing running', 'Service visit'], ['Running per joint', 'Per unit'],
+      ['Drilling superintendent', 'Project manager'], ['Completion engineer', 'Site engineer'], ['Workover supervisor', 'Supervisor'],
+      ['Next well programme: 13 3/8" + 9 5/8" runs', 'Next phase: two new work packages'], ['Quotation for 7" liner job', 'Quotation for new works'],
+      ['Crack found on the latch — waiting for NDT.', 'Fault found at inspection — waiting for repair.'], ['Jaw dies replaced, hoses checked', 'Parts replaced, checked'], ['Inserts replaced', 'Parts replaced'],
+    ]);
+    const SZ = ['30"', '20"', '13 3/8"', '9 5/8"', '7"', '5 1/2"', '4 1/2"', '3 1/2"', '2 7/8"', '2 3/8"'];
+    SZ.forEach((z, i) => sizes.length && whole.set(z, sizes[Math.min(sizes.length - 1, Math.floor((i * sizes.length) / SZ.length))]));
+    const swap = (x) => {
+      if (typeof x !== 'string') return x;
+      if (whole.has(x)) return whole.get(x);
+      let r = x; for (const [a, b] of sub) if (r.includes(a)) r = r.split(a).join(b);
+      return r;
+    };
+    const walk = (v) => (Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [swap(k), walk(x)])) : swap(v));
+    const out = walk(st);
+    const cid = out.activeId, co = out.companies[cid];
+    co.name = clone(dm.company || co.name);
+    // site kind 'Rig' is the app's key for a field location (it shows as the field's word); it is kept
+    co.lists.sizes = clone(sizes.length ? sizes : co.lists.sizes);
+    co.lists.skills = clone(skills.length ? skills : co.lists.skills);
+    co.lists.crewCertKinds = unionList(co.lists.crewCertKinds.filter((k) => k !== 'H2S awareness'), d.crewCertKinds || []);
+    if ((d.tbmTemplates || []).length) co.lists.tbmTemplates = clone(d.tbmTemplates);
+    co.industry = pack.id; co.subIndustry = ''; co.custom = { terms: {}, modules: {} };
+    co.tagline = { en: `${L(pack.tagline, 'en')} · Demo data`, ar: `${L(pack.tagline, 'ar')} · بيانات تجريبية` };
+    return out;
+  }
+
   // ---------------------------------------------------------------- live updates (PART A)
   // The channel carries signals only: { module, id, action, by, at, dev, seq }. After a signal a device pulls through
   // ops-sync (cloud) or reloads its own storage (local), so each person still receives only what they may read and pay,
@@ -4838,7 +5045,7 @@ const OpsCore = (() => {
   }
 
   return {
-    SCHEMA, D, I18N, t, L, clone, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
+    SCHEMA, D, I18N, t, L, clone, INDUSTRIES, BASE_INDUSTRY, industryById, industryOf, industryPack, useIndustry, termText, applyIndustry, industryPages, pageInIndustry, seedIndustry, companyIsEmpty, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
     defaultCompany, emptyData, emptyDataWith, initialState, emptyState, siteOf, empById, codeDef,
     period, shiftPeriod, periodForEmployee, totals, bonusEligible, entryCountry, pob, pobRange,
     defaultScheme, newAllowance, companyCode, parseCompanyCode, parseAllowance, checkScheme, symbolColumns, statusSym, allowSym, migrate, normAllow,

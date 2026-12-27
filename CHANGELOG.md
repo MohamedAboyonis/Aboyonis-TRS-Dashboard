@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased: industry packs (multi-industry platform) and the MoTTIS site
+
+- **Industry packs** (`ops/src/industries/*.json`, inlined by `ops/build.mjs`): one shared core, one JSON file per field of work. Four packs:
+  - **Oil & Gas**: the reference pack. Its words are the app's own words. Specialities: TRS, Drilling, Wireline, Workshop / Inspection, Cementing, Coiled Tubing, Directional Drilling, Well Testing, Rental Tools & Accessories.
+  - **Construction & Contracting**: sites, project codes, manpower.
+  - **Facility Management & Maintenance**: sites, work orders, priorities; the Workshop and POB pages are hidden by default.
+  - **Other (general)**: plain field-service words.
+- **Words follow the company's field**, in the office app and the technician app, in Arabic and English. A display-time layer swaps rig / WBS / POB / job words (Arabic articles and plurals included) and never touches `{placeholders}`. Single sentences can be overridden per pack. The admin can rename words in Settings.
+- **Existing companies are unchanged:** a company with no `industry` is Oil & Gas. Nothing is written to saved data, and the Oil & Gas output equals the app's own text (tested key by key).
+- **Onboarding:** a new company (Settings › New company, or Start empty) shows the admin a "What does your company do?" card screen (4 cards, ar/en, optional speciality). "Decide later" keeps the Oil & Gas words.
+- **Settings › Field of work:** field and speciality, show / hide menu pages, rename words, and on the demo company a "Show demo data for this field" button. Changing the field asks first, only adds lists and deletes no data. Only an admin can change it.
+- **Menu:** pages follow the pack and the admin's choices. Hidden pages are menu-only: the server's permissions are unchanged.
+- **Server:**
+  - Migration `20261226120000_ops_industry.sql` (additive): `ops_companies.industry` (default `oil-gas`, format check) and `sub_industry`. RLS is unchanged.
+  - `ops-sync` / `ops-admin` store the field only from an admin's company save, and only when present and well formed, so older apps never clear it.
+  - The Postgres adapter retries without the new columns if the migration is not applied yet.
+- **Fictional demo data per field** (`seedIndustry`): the standard demo with every oil & gas name, code and word swapped. Links between records are kept.
+- **MoTTIS site** (`site/`, static, Arabic at `/site/`, English at `/site/en/`): home, Oil & Gas, Construction, Facility management, Pricing (placeholder figures), How it works.
+  - Page status badges, SEO / Open Graph tags, a sitemap.
+  - Screenshots from fictional demo data, placeholder contact details.
+  - Published by the Pages workflow.
+- **Guide:** `ops/src/industries/HOW-TO-ADD.md`.
+- **Tests:** `ops/tests/industry.test.mjs` covers the packs, the word layer, applying packs, demo data, server columns and the SQL migration. `ops/tests/industry-e2e.test.mjs` covers onboarding per field, menus, settings, the field change warning, admin-only edits, the technician app per field in ar/en, and two companies on one device.
+- **Build guard:** `ops/build.mjs` refuses sources that contain a closing script tag.
+
 ## Unreleased: daily alerts
 
 - **New page 🔔 Daily alerts** (التنبيهات اليومية) for every office section, with an unread count on the menu and the bell. It lists, day by day, every event the technicians sent: start, progress, delay, safety, "I need something", finish, timesheet days and periods, leave requests and certificate photos.

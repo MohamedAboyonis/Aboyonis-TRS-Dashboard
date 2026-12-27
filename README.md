@@ -102,3 +102,9 @@ supabase/schema.sql      cloud database with row-level security
 ## Integrated Operations Management System (`ops/ops.html`)
 
 A second, standalone deliverable sits next to the React app. It is a white-label, bilingual (Arabic/English) **single-file** system with a Management view and a Technicians view, sharing one live data store. It covers WBS, POB, timesheets (including 16th–15th cycles and AL/UL in- vs outside-country), a two-way WhatsApp hub, CSV/Excel/JSON import and export, and sync. Open `ops/ops.html` directly, use the hosted copy at https://mohamedaboyonis.github.io/Aboyonis-TRS-Dashboard/ (GitHub Pages), or see [`ops/README.md`](ops/README.md).
+
+### Industry packs and the MoTTIS site
+
+The ops app serves several fields of work from one core. Each field is a JSON pack in [`ops/src/industries/`](ops/src/industries/): Oil & Gas (the default, unchanged for existing companies), Construction & Contracting, Facility Management & Maintenance, and Other (general). A pack sets the words, the menu pages, the starting lists and fictional demo data. To add a field, see [`ops/src/industries/HOW-TO-ADD.md`](ops/src/industries/HOW-TO-ADD.md).
+
+The static marketing site for the platform (MoTTIS) lives in [`site/`](site/): `node site/build.mjs` writes the pages, and `node site/shots.mjs` takes screenshots from the demo data. The Pages workflow publishes it under `/site/` (Arabic) and `/site/en/` (English).
