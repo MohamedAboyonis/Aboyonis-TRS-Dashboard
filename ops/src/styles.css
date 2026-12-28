@@ -696,3 +696,16 @@ tr.nf-hl td { background: color-mix(in srgb, #f59e0b 22%, transparent) !importan
 .ind-card h3 { margin: 0; font-size: 1.05rem; }
 .ind-card p { margin: 0; flex: 1; }
 .ind-ico { font-size: 2rem; line-height: 1; }
+
+/* ---------------------------------------------------------------- public demo (ops.html?demo=1) */
+:root { --demo-h: 0px; }
+html.demo-on { --demo-h: 32px; }
+.demo-bar { position: sticky; top: 0; z-index: 80; height: var(--demo-h); display: flex; align-items: center; justify-content: center; padding: 0 12px; background: #7c2d12; color: #fff; font-size: 13px; font-weight: 700; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.demo-on .topbar, html.demo-on .field-top { top: var(--demo-h); }
+html.demo-on .sidebar { top: calc(60px + var(--demo-h)); height: calc(100vh - 60px - var(--demo-h)); }
+.demo-fab { position: fixed; z-index: 85; inset-block-end: 16px; inset-inline-start: 16px; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--brand-accent, #F59E0B); color: #111; font: inherit; font-weight: 800; box-shadow: var(--shadow-2); cursor: pointer; }
+.demo-fab:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+@media (max-width: 900px) { .demo-fab { inset-block-end: 80px; padding: 10px 14px; font-size: 14px; } }
+.demo-modal { z-index: 95; }
+.demo-modal .modal { max-width: 640px; width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; }
+.demo-hp { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
