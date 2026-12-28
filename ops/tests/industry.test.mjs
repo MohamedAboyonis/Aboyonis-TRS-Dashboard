@@ -141,14 +141,15 @@ const TODAY = '2026-12-01';
 const act = (type, payload) => ({ id: `a_${Math.random().toString(36).slice(2)}`, type, payload, at: `${TODAY}T08:00:00.000Z`, by: 'x', deviceId: 'dev' });
 async function setup() {
   const db = memoryAdapter();
+  await db.addInvite('TEST-0000-0000-0001', { maxUses: 1000 });
   const call = async (fn, token, body) => {
     const req = new Request(`http://edge.test/functions/v1/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, Origin: 'null' }, body: JSON.stringify(body) });
     const res = await (fn === 'ops-sync' ? handleSync : handleAdmin)(db, req, { now: () => new Date(`${TODAY}T09:00:00Z`) });
     return { status: res.status, body: await res.json() };
   };
   const a = db.addUser('a@example.test', 'pw1'), b = db.addUser('b@example.test', 'pw2');
-  assert.equal((await call('ops-admin', a.token, { action: 'bootstrap', company: { id: 'co_a', name: { en: 'A' }, industry: 'construction' } })).status, 200);
-  assert.equal((await call('ops-admin', b.token, { action: 'bootstrap', company: { id: 'co_b', name: { en: 'B' } } })).status, 200);
+  assert.equal((await call('ops-admin', a.token, { action: 'bootstrap', company: { id: 'co_a', name: { en: 'A' }, industry: 'construction' }, invite: 'TEST-0000-0000-0001' })).status, 200);
+  assert.equal((await call('ops-admin', b.token, { action: 'bootstrap', company: { id: 'co_b', name: { en: 'B' } }, invite: 'TEST-0000-0000-0001' })).status, 200);
   return { db, call, a, b };
 }
 describe('Industry packs: server', () => {

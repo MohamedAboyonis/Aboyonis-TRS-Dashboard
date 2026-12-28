@@ -351,11 +351,37 @@ Ineligible allowance flags are reported, not counted. The rate and the maximum p
 | Edge Functions | `supabase/functions/ops-sync` (push/pull) and `ops-admin` (me / bootstrap / invite / members / remove) |
 | Shared server rules | `supabase/functions/_shared/` (the same files run on Supabase and in the tests) |
 
+**Who may create a company (ops-admin `bootstrap`)**
+
+A new cloud company needs one of these:
+- a **company invite code** from the platform owner, typed in the "Company invite code" field before "Create admin account & connect";
+- or the **owner's approval**. A try without a code sends a request to the owner, and the app says so.
+
+Rules:
+- Each account may create at most `OPS_MAX_COMPANIES_PER_USER` companies (an ops-admin secret, default **1**).
+- After 10 wrong codes in an hour, the account must wait.
+- Every try, allowed or refused, is written to `ops_bootstrap_log`.
+- Companies that already exist are not affected: their admin reconnects without a code, and anyone else gets "company exists" as before.
+- If the migration is missing, new companies are refused (`bootstrap-unavailable`) and reconnecting still works.
+
+Owner tools, in the Supabase SQL editor (devices can never read these tables):
+
+```sql
+select public.ops_invite_new();                -- one code, 1 use, valid 14 days; shown once, only its hash is kept
+select public.ops_invite_new(3, 30, 'note');   -- 3 uses, valid 30 days
+update public.ops_company_invites set revoked = true where id = '…';   -- cancel a code
+select id, email, company_id, status, created_at from public.ops_company_requests order by created_at desc;
+select public.ops_request_decide('<request id>', true);         -- approve (false = refuse)
+select public.ops_request_decide('<request id>', true, true);   -- approve one more beyond the limit
+select at, email, company_id, outcome, reason from public.ops_bootstrap_log order by at desc limit 50;
+```
+
 **Database tables**
 
 | Table | Holds |
 |---|---|
 | `ops_companies` | One row per company |
+| `ops_company_invites` / `ops_company_requests` / `ops_bootstrap_log` | Company invite codes (hash only), requests for the owner's approval, and a log of every try to create a company. Server and owner only. |
 | `ops_members` | Who has access, their role (`admin` / `supervisor` / `viewer` / `tech`), department (`ops` / `workshop` / `hse` / `hr` / `finance` / `mgmt`) and, for technicians, employee ID |
 | `ops_actions` | Append-only change log |
 | `ops_snapshots` | Latest full company snapshot |

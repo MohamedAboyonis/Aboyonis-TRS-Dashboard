@@ -5,8 +5,11 @@ import { handleSync, handleAdmin, CORS } from '../../supabase/functions/_shared/
 import { memoryAdapter } from './memory-adapter.mjs';
 import { attachRealtime } from './mock-realtime.mjs';
 
-export async function startMockSupabase({ anonKey = 'anon-test-key', now } = {}) {
+/** A company invite code the mock accepts (many uses), so the browser tests can create their test company. */
+export const TEST_INVITE = 'TEST-0000-0000-0001';
+export async function startMockSupabase({ anonKey = 'anon-test-key', now, maxCompanies } = {}) {
   const db = memoryAdapter();
+  await db.addInvite(TEST_INVITE, { maxUses: 1000 });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const chunks = [];
@@ -29,7 +32,7 @@ export async function startMockSupabase({ anonKey = 'anon-test-key', now } = {})
       }
       const fn = { '/functions/v1/ops-sync': handleSync, '/functions/v1/ops-admin': handleAdmin }[url.pathname];
       if (fn) {
-        const r = await fn(db, new Request(`http://edge${url.pathname}`, { method: req.method, headers: req.headers, body: raw || undefined }), now ? { now } : undefined);
+        const r = await fn(db, new Request(`http://edge${url.pathname}`, { method: req.method, headers: req.headers, body: raw || undefined }), { ...(now ? { now } : {}), ...(maxCompanies !== undefined ? { maxCompanies } : {}) });
         res.writeHead(r.status, Object.fromEntries(r.headers));
         return res.end(await r.text());
       }

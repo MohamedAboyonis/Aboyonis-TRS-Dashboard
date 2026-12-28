@@ -64,7 +64,7 @@
     async fn(name, body) {
       const res = await fetch(`${Cloud.base()}/functions/v1/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await Cloud.headers()) }, body: JSON.stringify(body) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(j.error || `HTTP ${res.status}`), { status: res.status, body: j });
       return j;
     },
     /** A call that needs no account session (PIN sign-in: name list and PIN check). */
@@ -1836,10 +1836,11 @@
           <label class="field"><span>${T('sync.target')}</span><select id="sync-target">${[['supabase', 'Supabase (cloud accounts)'], ['rest', 'REST /api/sync'], ['webhook', 'Webhook'], ['powerautomate', 'Power Automate (HTTP)'], ['sharepoint', 'SharePoint List (via Power Automate)']].map(([v, l]) => opt(v, l, tgt)).join('')}</select></label>
           ${tgt === 'supabase' ? `<label class="field"><span>${T('cloud.url')}</span><input id="sync-url" class="mono" value="${fv('sync-url', s.target === 'supabase' ? s.url : Cloud.cfg()?.url || '')}" placeholder="https://xxxx.supabase.co" ${session.cloud ? 'disabled' : ''}></label>
           <label class="field"><span>${T('cloud.anon')}</span><input id="sync-anon" class="mono" value="${fv('sync-anon', Cloud.cfg()?.anonKey || '')}" ${session.cloud ? 'disabled' : ''}></label>
-          ${session.cloud ? '' : `<label class="field"><span>${T('cloud.email')}</span><input id="cloud-email" type="email" autocomplete="username" value="${fv('cloud-email')}"></label><label class="field"><span>${T('cloud.password')}</span><input id="cloud-password" type="password" autocomplete="new-password" value="${fv('cloud-password')}"></label>`}`
+          ${session.cloud ? '' : `<label class="field"><span>${T('cloud.email')}</span><input id="cloud-email" type="email" autocomplete="username" value="${fv('cloud-email')}"></label><label class="field"><span>${T('cloud.password')}</span><input id="cloud-password" type="password" autocomplete="new-password" value="${fv('cloud-password')}"></label><label class="field"><span>${T('cloud.coCode')}</span><input id="cloud-invite" dir="ltr" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" value="${fv('cloud-invite')}" data-testid="cloud-invite"></label>`}`
           : `<label class="field"><span>${T('sync.url')}</span><input id="sync-url" class="mono" value="${esc(s.target === 'supabase' ? '' : s.url)}" placeholder="https://…/api/sync"></label>
           <label class="field"><span>${T('sync.token')}</span><input id="sync-token" type="password" value="${esc(s.token)}" autocomplete="off"></label>`}
         </div>
+        ${tgt === 'supabase' && !session.cloud ? `<p class="small muted">ℹ ${T('cloud.coCodeHint')}</p>` : ''}
         ${tgt === 'supabase' && session.cloud ? `<p class="badge good">☁ ${T('cloud.as', { email: esc(session.email) })}</p>` : ''}
         <div class="row">${tgt === 'supabase' ? (session.cloud ? `<button class="btn" data-action="cloud-reload">⤓ ${T('cloud.reload')}</button>` : `<button class="btn primary" data-action="cloud-setup">☁ ${T('cloud.setup')}</button><button class="btn" data-action="cloud-signup">＋ ${T('cloud.signup')}</button>`) : `<button class="btn primary" data-action="sync-save">💾 ${T('ui.save')}</button>`}<button class="btn" data-action="sync-now">⟳ ${T('sync.now')}</button>
           <span class="badge ${d.outbox.length ? 'warn' : 'good'}">${T('sync.queue', { n: d.outbox.length })}</span><span class="small muted">${esc(ui.syncMsg)}${d.lastSync ? ` · ${esc(d.lastSync)}` : ''}</span></div>
@@ -3817,7 +3818,8 @@
     try {
       const user = signup ? await Cloud.signUp(email, password) : await Cloud.signIn(email, password);
       const c = co();
-      const b = await Cloud.fn('ops-admin', { action: 'bootstrap', company: { id: c.id, name: c.name, settings: { techWindowDays: c.techWindowDays } }, displayName: name });
+      const invite = String(f['cloud-invite'] ?? $('#cloud-invite')?.value ?? '').trim();
+      const b = await Cloud.fn('ops-admin', { action: 'bootstrap', company: { id: c.id, name: c.name, ...(c.industry ? { industry: c.industry, subIndustry: c.subIndustry } : {}), settings: { techWindowDays: c.techWindowDays } }, displayName: name, ...(invite ? { invite } : {}) });
       store.dispatch({ type: 'settings/save', payload: { sync: { enabled: true, target: 'supabase', url, token: '' } } });
       if (!b.existing) {
         const up = await Cloud.fn('ops-sync', { kind: 'snapshot', companyId: c.id, deviceId, snapshot: C.snapshot(st(), c.id, { by: email }) });
@@ -3830,7 +3832,12 @@
       ui.syncTarget = 'supabase'; ui.syncMsg = T('cloud.connected');
       toast(`☁ ${T('cloud.connected')}`);
       render();
-    } catch (e) { Cloud.pending = null; Cloud.signOut(); toast(`⚠ ${e.message}`, 'bad'); }
+    } catch (e) {
+      Cloud.pending = null; Cloud.signOut();
+      const code = e.body?.error, key = `boot.${code}`; // a refused new company: say why, in the app's language
+      const msg = code && C.I18N.en[key] ? T(key, { max: e.body.max ?? '' }) : e.message;
+      ui.syncMsg = msg; toast(`⚠ ${msg}`, 'bad'); render();
+    }
   }
 
   // technician app (ops/src/field.js, inlined by ops/build.mjs)

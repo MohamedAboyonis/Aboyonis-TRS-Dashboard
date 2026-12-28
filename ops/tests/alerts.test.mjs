@@ -99,13 +99,14 @@ describe('Alerts — who receives them (alertSees)', () => {
 // ---------- ops-sync on an in-memory database ----------
 async function setup() {
   const db = memoryAdapter();
+  await db.addInvite('TEST-0000-0000-0001', { maxUses: 1000 });
   const admin = db.addUser('admin@example.test', 'secret1');
   const call = async (fn, token, body) => {
     const req = new Request(`http://edge.test/functions/v1/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const res = await (fn === 'ops-sync' ? handleSync : handleAdmin)(db, req, { now: () => new Date(`${TODAY}T09:00:00Z`) });
     return { status: res.status, body: await res.json() };
   };
-  await call('ops-admin', admin.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'Test Co' } } });
+  await call('ops-admin', admin.token, { action: 'bootstrap', company: { id: 'co_demo', name: { en: 'Test Co' } }, invite: 'TEST-0000-0000-0001' });
   const invite = async (email, role, extra = {}) => { await call('ops-admin', admin.token, { action: 'invite', companyId: 'co_demo', email, password: 'pw123456', role, ...extra }); return db.signIn(email, 'pw123456'); };
   // people: f1 field technician (approver boss1 in finance), w1 workshop technician
   await call('ops-sync', admin.token, { companyId: 'co_demo', deviceId: 'devA', since: 0, actions: [

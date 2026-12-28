@@ -179,7 +179,7 @@ describe('Office users (settings)', () => {
 
 describe('Cloud sign-in through the server (one company link)', () => {
   test('a phone opens the company link and types the employee number; office staff use number + own password; 5 wrong passwords lock', async () => {
-    const { startMockSupabase } = await import('./mock-supabase.mjs');
+    const { startMockSupabase, TEST_INVITE } = await import('./mock-supabase.mjs');
     const sb = await startMockSupabase();
     try {
       const { ctx, page, errors } = await open();
@@ -190,6 +190,7 @@ describe('Cloud sign-in through the server (one company link)', () => {
       await page.fill('#sync-anon', sb.anonKey);
       await page.fill('#cloud-email', 'office@example.test');
       await page.fill('#cloud-password', 'Office-Passw0rd');
+      await page.fill('#cloud-invite', TEST_INVITE);
       await page.click('[data-action=cloud-signup]');
       await page.waitForSelector('[data-action=cloud-reload]');
       // the company QR: the link carries the company's join key

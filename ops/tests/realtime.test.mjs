@@ -5,7 +5,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from './load-core.mjs';
-import { startMockSupabase } from './mock-supabase.mjs';
+import { startMockSupabase, TEST_INVITE } from './mock-supabase.mjs';
 import { rtRoomsOf } from '../../supabase/functions/_shared/sync-logic.js';
 
 const C = loadCore();
@@ -42,7 +42,7 @@ before(async () => {
   sb = await startMockSupabase();
   const a = sb.db.addUser('admin.rt@example.test', 'pw-123456');
   admin = a;
-  const boot = await post('ops-admin', a.token, { action: 'bootstrap', company: { id: CID, name: { en: 'RT Co', ar: 'شركة' }, settings: { techWindowDays: 2 } } });
+  const boot = await post('ops-admin', a.token, { action: 'bootstrap', company: { id: CID, name: { en: 'RT Co', ar: 'شركة' }, settings: { techWindowDays: 2 } }, invite: TEST_INVITE });
   assert.equal(boot.status, 200, JSON.stringify(boot.body));
 });
 after(() => { for (const c of clients) c.live.close(); sb?.close(); });

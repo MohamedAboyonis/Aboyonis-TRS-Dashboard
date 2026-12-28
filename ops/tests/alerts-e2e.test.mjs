@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { OPS_HTML } from './load-core.mjs';
-import { startMockSupabase } from './mock-supabase.mjs';
+import { startMockSupabase, TEST_INVITE } from './mock-supabase.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -55,6 +55,7 @@ before(async () => {
   await admin.fill('#sync-anon', sb.anonKey);
   await admin.fill('#cloud-email', 'office@example.test');
   await admin.fill('#cloud-password', 'Office-Passw0rd');
+  await admin.fill('#cloud-invite', TEST_INVITE);
   await admin.click('[data-action=cloud-signup]');
   await admin.waitForSelector('[data-action=cloud-reload]');
   await go(admin, '#/m/settings');

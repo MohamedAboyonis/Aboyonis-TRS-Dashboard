@@ -609,3 +609,26 @@ export function alertMessages(cid, alerts, members, teams = {}) {
   }
   return [...byRoom].map(([topic, signals]) => ({ topic, event: 'sig', payload: { signals: signals.slice(0, 50), more: signals.length > 50 }, private: true }));
 }
+
+// ---------------------------------------------------------------- creating a company (ops-admin "bootstrap")
+// A new company needs a company invite code from the owner or the owner's approval of a request, and each user may
+// create at most maxCompanies companies. Codes are compared by hash only (see migration *_ops_bootstrap_gate.sql).
+export const MAX_COMPANIES_DEFAULT = 1;
+export const INVITE_FAILS_PER_HOUR = 10; // wrong codes in one hour before the user must wait
+/** A typed invite code as stored: capitals and digits only (dashes, spaces and case do not matter). */
+export const inviteNorm = (s) => String(s ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 64);
+export const inviteHashOf = async (code) => sha256Hex(inviteNorm(code));
+/** What the user is told for each refusal (English; the app shows its own Arabic / English text for the code). */
+export const BOOT_MESSAGES = {
+  'bad-company-id': 'The company id is not valid.',
+  'company-exists': 'A company with this id already exists and you are not its admin.',
+  'company-limit': 'You have reached the number of companies one account may create ({max}). Ask the owner for more.',
+  'invite-invalid': 'This company invite code is not valid. Check it and try again.',
+  'invite-revoked': 'This company invite code was cancelled by the owner.',
+  'invite-expired': 'This company invite code has expired. Ask the owner for a new one.',
+  'invite-used-up': 'This company invite code has already been used.',
+  'too-many-attempts': 'Too many wrong codes. Wait an hour and try again.',
+  'approval-pending': 'Your request to create this company was sent to the owner. Try again after it is approved, or enter a company invite code.',
+  'approval-rejected': 'The owner did not approve this company. Enter a company invite code or contact the owner.',
+  'bootstrap-unavailable': 'Creating companies is not available on this server yet. Contact the owner.',
+};
