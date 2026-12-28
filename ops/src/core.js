@@ -185,6 +185,16 @@ const OpsCore = (() => {
       'boot.approval-pending': 'Your request to create this company was sent to the platform owner. Connect again after it is approved, or enter a company invite code.',
       'boot.approval-rejected': 'The platform owner did not approve this company. Enter a company invite code or contact the owner.',
       'boot.bootstrap-unavailable': 'Creating companies is not available on this server yet. Contact the platform owner.',
+      'demo.badge': 'Demo', 'demo.bar': 'Demo with invented data — nothing you enter is saved or sent.', 'demo.pick': 'Try the app as', 'demo.asMgmt': 'Manager (office app)', 'demo.asMgmtSub': 'Dashboard, jobs, crews, timesheets, approvals, reports',
+      'demo.asTech': 'Technician (phone app)', 'demo.asTechSub': 'My job, start / finish, progress, my days, requests', 'demo.note': 'This is a demo company with invented names. Reloading the page starts it again from the beginning.',
+      'demo.request': 'Request the full version', 'demo.formIntro': 'Tell us about your company and we will contact you. We do not set anything up automatically.',
+      'demo.f.name': 'Your name', 'demo.f.company': 'Company', 'demo.f.email': 'Email', 'demo.f.phone': 'Phone / WhatsApp', 'demo.f.team': 'Team size', 'demo.f.industry': 'Field of work', 'demo.f.message': 'Message (optional)',
+      'demo.f.consent': 'I agree to be contacted about MoTTIS using these details.', 'demo.send': 'Send request', 'demo.byEmail': 'Email',
+      'demo.noChannel': 'Contact details for requests are not set up yet. Please try again later.', 'demo.privacy': 'We only use these details to answer your request.',
+      'demo.thanks': 'Thank you!', 'demo.thanksBody': 'Your request was received. We will contact you soon.', 'demo.thanksChat': 'Your message is ready in the app that opened — please press send there. We will contact you soon.', 'demo.back': 'Back to the demo',
+      'demo.err.name': 'Please enter your name and company.', 'demo.err.email': 'Please enter a valid email.', 'demo.err.phone': 'Please check the phone number.', 'demo.err.choose': 'Please choose the team size and field of work.',
+      'demo.err.consent': 'Please agree to be contacted.', 'demo.err.captcha': 'Please complete the verification first.', 'demo.err.rate': 'Too many requests from this connection. Please try again later.',
+      'demo.err.invalid': 'Some details are not valid. Please check them.', 'demo.err.unavailable': 'Requests are not available right now. Please use WhatsApp or email.', 'demo.err.send': 'The request could not be sent. Check your connection and try again.',
       'cloud.connected': 'Connected to the cloud', 'cloud.users': 'Cloud users & roles', 'cloud.invite': 'Invite / update user', 'cloud.tempPassword': 'Temporary password (8+)',
       'cloud.link': 'Device connect link', 'cloud.linkHint': 'Open this link on a phone or PC (where ops.html is hosted) to connect it, then sign in.', 'cloud.reload': 'Re-download from cloud',
       'cloud.rejected': '{n} change(s) refused by the server', 'cloud.reauth': 'Cloud session expired — sign in again', 'cloud.empMissing': 'Employee {id} not found in the company data',
@@ -367,6 +377,16 @@ const OpsCore = (() => {
       'boot.approval-pending': 'أُرسل طلب إنشاء هذه الشركة إلى مالك المنصة. اربط مرة أخرى بعد الموافقة، أو أدخل كود دعوة.',
       'boot.approval-rejected': 'لم يوافق مالك المنصة على هذه الشركة. أدخل كود دعوة أو تواصل مع المالك.',
       'boot.bootstrap-unavailable': 'إنشاء الشركات غير متاح على هذا الخادم بعد. تواصل مع مالك المنصة.',
+      'demo.badge': 'تجريبي', 'demo.bar': 'نسخة تجريبية ببيانات وهمية — لا يُحفظ أو يُرسل أي شيء تُدخله.', 'demo.pick': 'جرّب التطبيق بصفة', 'demo.asMgmt': 'مدير (تطبيق المكتب)', 'demo.asMgmtSub': 'لوحة المتابعة، الأعمال، الطواقم، كشوف الحضور، الموافقات، التقارير',
+      'demo.asTech': 'فني (تطبيق الجوال)', 'demo.asTechSub': 'مهمتي، بدء / إنهاء، التقدم، أيامي، الطلبات', 'demo.note': 'هذه شركة تجريبية بأسماء وهمية. إعادة تحميل الصفحة تبدأ التجربة من جديد.',
+      'demo.request': 'اطلب نسخة كاملة', 'demo.formIntro': 'أخبرنا عن شركتك وسنتواصل معك. لا يتم إعداد أي شيء تلقائيًا.',
+      'demo.f.name': 'الاسم', 'demo.f.company': 'الشركة', 'demo.f.email': 'البريد الإلكتروني', 'demo.f.phone': 'الهاتف / واتساب', 'demo.f.team': 'حجم الفريق', 'demo.f.industry': 'المجال', 'demo.f.message': 'رسالة (اختياري)',
+      'demo.f.consent': 'أوافق على التواصل معي بخصوص MoTTIS عبر هذه البيانات.', 'demo.send': 'إرسال الطلب', 'demo.byEmail': 'البريد',
+      'demo.noChannel': 'لم تُضبط بيانات التواصل للطلبات بعد. حاول لاحقًا.', 'demo.privacy': 'نستخدم هذه البيانات فقط للرد على طلبك.',
+      'demo.thanks': 'شكرًا لك!', 'demo.thanksBody': 'وصلنا طلبك، وسنتواصل معك قريبًا.', 'demo.thanksChat': 'رسالتك جاهزة في التطبيق الذي فُتح — اضغط إرسال هناك. سنتواصل معك قريبًا.', 'demo.back': 'العودة إلى التجربة',
+      'demo.err.name': 'أدخل اسمك واسم الشركة.', 'demo.err.email': 'أدخل بريدًا إلكترونيًا صحيحًا.', 'demo.err.phone': 'راجع رقم الهاتف.', 'demo.err.choose': 'اختر حجم الفريق والمجال.',
+      'demo.err.consent': 'يلزم الموافقة على التواصل.', 'demo.err.captcha': 'أكمل خطوة التحقق أولًا.', 'demo.err.rate': 'طلبات كثيرة من هذا الاتصال. حاول لاحقًا.',
+      'demo.err.invalid': 'بعض البيانات غير صحيحة. راجعها.', 'demo.err.unavailable': 'استقبال الطلبات غير متاح الآن. استخدم واتساب أو البريد.', 'demo.err.send': 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى.',
       'cloud.connected': 'تم الربط بالسحابة', 'cloud.users': 'مستخدمو السحابة والصلاحيات', 'cloud.invite': 'دعوة / تحديث مستخدم', 'cloud.tempPassword': 'كلمة مرور مؤقتة (8 أحرف أو أكثر)',
       'cloud.link': 'رابط ربط الأجهزة', 'cloud.linkHint': 'افتح هذا الرابط على الجوال أو الكمبيوتر (حيث يُستضاف ops.html) لربطه ثم سجّل الدخول.', 'cloud.reload': 'إعادة التنزيل من السحابة',
       'cloud.rejected': 'رفض الخادم {n} تغيير/تغييرات', 'cloud.reauth': 'انتهت جلسة السحابة — سجّل الدخول مرة أخرى', 'cloud.empMissing': 'الموظف {id} غير موجود في بيانات الشركة',
@@ -4830,6 +4850,26 @@ const OpsCore = (() => {
    * Fictional demo data for an industry: the standard demo with every Oil & Gas word, name and code swapped for the
    * pack's demo words (ids are swapped the same way, so links between records stay whole). Oil & Gas = the standard demo.
    */
+  // ---------------------------------------------------------------- public demo (ops.html?demo=1)
+  // The standard demo data, shown as "MoTTIS Demo" (Oil & Gas) with invented foreign names. Nothing here is real:
+  // no real company, person, client or logo. The demo keeps it in memory only (see ui.js, demo mode).
+  const DEMO_NAMES = [
+    ['Liam Carter', 'ليام كارتر'], ['Noah Bennett', 'نوح بينيت'], ['Ethan Brooks', 'إيثان بروكس'], ['Lucas Grant', 'لوكاس غرانت'],
+    ['Oliver Hayes', 'أوليفر هايز'], ['Mateo Silva', 'ماتيو سيلفا'], ['Jonas Weber', 'يوناس فيبر'], ['Arjun Mehta', 'أرجون ميهتا'],
+    ['Kenji Sato', 'كينجي ساتو'], ['Pavel Novak', 'بافل نوفاك'], ['Erik Lindqvist', 'إريك ليندكفيست'], ['Diego Ramos', 'دييغو راموس'],
+    ['Hannah Moore', 'هانا مور'], ['Sophia Reed', 'صوفيا ريد'],
+  ];
+  function demoSeed(now = new Date()) {
+    const st = seed(now);
+    const id = st.activeId, co = st.companies[id], data = st.data[id];
+    co.name = { en: 'MoTTIS Demo', ar: 'MoTTIS Demo' };
+    co.tagline = { en: 'Demo with invented data — not a real company', ar: 'نسخة تجريبية ببيانات وهمية — ليست شركة حقيقية' };
+    co.industry = 'oil-gas';
+    co.logo = { kind: 'monogram', src: '' }; // no logo image: letters only
+    st.prefs = { ...st.prefs, langChosen: true }; // the bar and both apps have a language button
+    data.employees.forEach((e, i) => { const [en, ar] = DEMO_NAMES[i % DEMO_NAMES.length]; e.name = { en, ar }; e.mobile = `+000 0000 ${String(1000 + i)}`; });
+    return st;
+  }
   function seedIndustry(id, now = new Date()) {
     const st = seed(now), pack = industryById(id);
     if (!pack || pack.id === BASE_INDUSTRY || !pack.demo) return st;
@@ -5063,7 +5103,7 @@ const OpsCore = (() => {
   }
 
   return {
-    SCHEMA, D, I18N, t, L, clone, INDUSTRIES, BASE_INDUSTRY, industryById, industryOf, industryPack, useIndustry, termText, applyIndustry, industryPages, pageInIndustry, seedIndustry, companyIsEmpty, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
+    SCHEMA, D, I18N, t, L, clone, demoSeed, INDUSTRIES, BASE_INDUSTRY, industryById, industryOf, industryPack, useIndustry, termText, applyIndustry, industryPages, pageInIndustry, seedIndustry, companyIsEmpty, uid, searchKey, personMatches, sha256, pinWeak, newPin, pinHash, pinCheck, hasPin, hidePin, normNo, empByNo, passWeak, officeUserByLogin, PIN_FIELDS, PIN_FAILS_MAX, PIN_ACTIONS, accountRoleOf, JOB_STATUSES, SIZES, DEFAULT_COLORS,
     defaultCompany, emptyData, emptyDataWith, initialState, emptyState, siteOf, empById, codeDef,
     period, shiftPeriod, periodForEmployee, totals, bonusEligible, entryCountry, pob, pobRange,
     defaultScheme, newAllowance, companyCode, parseCompanyCode, parseAllowance, checkScheme, symbolColumns, statusSym, allowSym, migrate, normAllow,

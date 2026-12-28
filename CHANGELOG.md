@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased: public demo and "Request the full version"
+
+- **Public demo link** (`/demo/` → `ops.html?demo=1`):
+  - **MoTTIS Demo** with invented foreign names, Oil & Gas.
+  - Fixed bar «نسخة تجريبية ببيانات وهمية».
+  - Manager / Technician picker.
+- **The demo keeps nothing and sends nothing:**
+  - storage, session and attachments in memory only, with no other-tab messages;
+  - `fetch` blocked except the request form;
+  - no cloud, sync, AI or service worker, and `#connect=` links ignored.
+  - The real app's saved data in the same browser is untouched.
+  - Without `?demo=1` the app is unchanged.
+- **"Request the full version"**:
+  - form + thank-you screen;
+  - WhatsApp / email with a ready message;
+  - or stored through the new **`ops-lead`** Edge Function: Turnstile, honeypot, per-connection and per-email limits, cleaning, fails closed without its secrets.
+- **Migration `ops_leads`** (additive): RLS on, no policies, no rights for anon / authenticated.
+- Phase 2 (14-day trial in a separate project) design, plus draft terms / privacy, in `docs/trial/`.
+- Tests:
+  - `lead.test.mjs` (handler abuse cases + PGlite RLS);
+  - `demo-e2e.test.mjs` (no storage, no requests, picker, form paths through the real handler).
 ## Unreleased: who may create a company
 
 - **New cloud companies need a company invite code or the platform owner's approval.**

@@ -191,7 +191,7 @@ describe('Industry packs: SQL migration', () => {
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;`);
     const files = readdirSync(path.join(root, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort();
     const mine = files.find((f) => f.includes('ops_industry'));
-    assert.ok(mine, 'industry migration exists');
+    assert.ok(mine, 'industry migration present');
     for (const f of files.slice(0, files.indexOf(mine))) await db.exec(readFileSync(path.join(root, 'supabase/migrations', f), 'utf8'));
     await db.exec(`insert into ops_companies (id, name) values ('co_old', '{"en":"Old"}')`);
     const policies = async () => (await db.query(`select tablename, policyname, cmd from pg_policies order by 1, 2`)).rows;

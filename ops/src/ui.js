@@ -11,12 +11,25 @@
   // ---------------------------------------------------------------- storage, store, sync
   const memStore = (m = new Map()) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
   const safe = (name) => { try { const s = window[name]; s.setItem('__ops_t', '1'); s.removeItem('__ops_t'); return s; } catch { return memStore(); } };
-  const storage = safe('localStorage');
-  const sess = safe('sessionStorage');
+  // Public demo (ops.html?demo=1): invented data in memory only. Nothing is read from or written to this browser's
+  // storage, no other tab is told anything, and no request leaves the page except the "request the full version" form.
+  const DEMO = /(?:^|[?&])demo(?:=1|=true)?(?:&|$)/.test(location.search.slice(1));
+  const DEMO_CFG = (() => { try { return JSON.parse(document.getElementById('demo-config')?.textContent || '{}') || {}; } catch { return {}; } })();
+  if (DEMO) {
+    const realFetch = window.fetch.bind(window);
+    const leadUrl = /^https:\/\//.test(DEMO_CFG.leadUrl || '') ? String(DEMO_CFG.leadUrl) : '';
+    window.fetch = (input, init) => {
+      const url = String(input?.url || input);
+      if (leadUrl && url === leadUrl && (init?.method || 'GET').toUpperCase() === 'POST') return realFetch(input, init);
+      return Promise.reject(new TypeError('demo: offline'));
+    };
+  }
+  const storage = DEMO ? memStore() : safe('localStorage');
+  const sess = DEMO ? memStore() : safe('sessionStorage');
   const deviceId = storage.getItem('ops:device') || (() => { const id = C.uid('dev'); storage.setItem('ops:device', id); return id; })();
   let channel = null;
-  try { channel = new BroadcastChannel('ops'); } catch { channel = null; }
-  const store = C.createStore({ storage, channel, deviceId });
+  if (!DEMO) try { channel = new BroadcastChannel('ops'); } catch { channel = null; }
+  const store = C.createStore({ storage, channel, deviceId, ...(DEMO ? { initial: () => C.demoSeed(new Date()) } : {}) });
   window.addEventListener('storage', (e) => { if (!channel && e.key && e.key.startsWith('ops:v1')) store.reload(); }); // with BroadcastChannel the store reloads once per change, with its signal
   // ---------------------------------------------------------------- cloud (Supabase Auth + Edge Functions)
   const Cloud = {
@@ -69,7 +82,7 @@
   };
   const sync = C.createSync({ store, deviceId, fetch: (...a) => window.fetch(...a), authHeaders: () => Cloud.headers() });
   // Device connect link: ops.html#connect=<base64 {u, k}> (the anon key is public by design)
-  if (location.hash.startsWith('#connect=')) {
+  if (!DEMO && location.hash.startsWith('#connect=')) {
     try {
       const c = JSON.parse(atob(decodeURIComponent(location.hash.slice(9))));
       if (/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(c.u) && c.k) store.dispatch({ type: 'prefs/set', payload: { cloud: { url: c.u, anonKey: c.k, ...(/^[\w-]{2,64}$/.test(c.c || '') && /^[0-9a-f]{32}$/.test(c.j || '') ? { pinCo: c.c, pinJoin: c.j } : {}) } } });
@@ -244,6 +257,7 @@
       renderEditor();
       restore(c);
       nfHighlight();
+      if (DEMO) demoChrome();
     } finally { rendering = false; }
     liveStart(); liveTrack(); liveShare();
     nfCheck();
@@ -278,6 +292,7 @@
     </div></div>`;
   }
   function viewRole() {
+    if (DEMO) return demoRole();
     if (Cloud.cfg()) return Cloud.cfg().pinJoin && (ui.loginRole === 'tech' || (ui.loginRole !== 'mgmt' && !Cloud.auth()?.refresh_token)) ? fieldLogin() : viewCloudLogin();
     if (ui.loginRole === 'tech' || location.hash === '#/field') return fieldLogin();
     const c = co();
@@ -311,7 +326,7 @@
     const d = data();
     const n = d.outbox.length;
     const on = d.settings.sync.enabled && d.settings.sync.url;
-    const label = !navigator.onLine ? `📴 ${T('sync.offline')}${n ? ` · ${n}` : ''}` : !on ? `💾 ${T('sync.local')}${n ? ` · ${n}` : ''}` : n ? `⏳ ${T('sync.queue', { n })}` : `☁ ${T('sync.ok')}${session?.cloud ? ` · ${esc(session.email)}` : ''}`;
+    const label = DEMO ? `🧪 ${T('demo.badge')}` : !navigator.onLine ? `📴 ${T('sync.offline')}${n ? ` · ${n}` : ''}` : !on ? `💾 ${T('sync.local')}${n ? ` · ${n}` : ''}` : n ? `⏳ ${T('sync.queue', { n })}` : `☁ ${T('sync.ok')}${session?.cloud ? ` · ${esc(session.email)}` : ''}`;
     return `<span class="badge ${!on ? '' : n ? 'warn sync-pill queued' : 'good'} sync-pill hide-sm" title="${esc(ui.syncMsg || label)}">${label}</span>`;
   }
   function pageTitle() {
@@ -586,7 +601,7 @@
   }
   /** Local mode warning: with no cloud link, the office and the technicians' phones each keep their own data. */
   function localOnlyCard() {
-    if (!isAdmin() || Cloud.cfg() || (data().settings.sync?.enabled && data().settings.sync?.url)) return '';
+    if (DEMO || !isAdmin() || Cloud.cfg() || (data().settings.sync?.enabled && data().settings.sync?.url)) return '';
     return `<section class="card setup" data-testid="local-only" role="note"><p>📴 ${T('sync.localOnly')}</p><a class="btn primary sm" href="#/m/io" data-testid="local-only-connect">☁ ${T('sync.connect')}</a></section>`;
   }
   const readsCol = (col) => { const r = C.DEPT_DEF[C.deptOf({ dept: dept() })]?.read; return r === '*' || (r || []).includes(col); };
@@ -848,7 +863,10 @@
     return `${form}<section class="grid-cards">${cards || `<div class="empty">${T('dp.none')}</div>`}</section>`;
   }
   // attachments live in IndexedDB on this device (metadata syncs, blobs don't)
-  const FilesDB = {
+  const FilesDB = DEMO ? (() => { const m = new Map(); return { // demo: attachments stay in this page only
+    async put(file) { const id = C.uid('file'); m.set(id, { name: file.name, type: file.type, blob: file }); return { id, name: file.name, size: file.size, type: file.type }; },
+    async get(id) { return m.get(id); },
+  }; })() : {
     db: null,
     open() { return this.db ||= new Promise((res, rej) => { const r = indexedDB.open('ops-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
     async put(file) { const id = C.uid('file'); const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ name: file.name, type: file.type, blob: file }, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return { id, name: file.name, type: file.type, size: file.size }; },
@@ -1811,7 +1829,7 @@
         ${pv ? `<div class="card" data-testid="import-preview"><h2>${T('io.preview')}</h2>${pv.html}<div class="row" style="margin-top:12px"><button class="btn primary" data-action="import-apply" ${pv.ok ? '' : 'disabled'}>✔ ${T('io.apply')}</button></div></div>` : ''}
       </section>` : ''}
       ${canEdit() ? ticketCard() : ''}
-      ${isAdmin() ? `<section class="card stack"><h2>☁ ${T('sync.title')}</h2>
+      ${isAdmin() && !DEMO ? `<section class="card stack"><h2>☁ ${T('sync.title')}</h2>
         <p class="small muted">ℹ ${T('sync.note')}</p>
         <div class="grid3">
           ${tgt === 'supabase' ? '' : `<label class="field"><span>${T('sync.enabled')}</span><select id="sync-enabled">${opt('false', T('ui.no'), String(s.enabled))}${opt('true', T('ui.yes'), String(s.enabled))}</select></label>`}
@@ -2138,6 +2156,7 @@
   }
   // read the old Field-Time-Sheet app's data (same origin) without creating or changing its database
   function readFtsLocal() {
+    if (DEMO) return Promise.resolve(null); // the demo never reads this browser's other data
     return new Promise((resolve, reject) => {
       let req;
       try { req = indexedDB.open(C.FTS_DB.name); } catch (e) { return reject(e); }
@@ -2819,6 +2838,8 @@
 
   // ================================================================= EVENTS
   const H = {
+    'demo-enter': (el) => demoEnter(el.dataset.role),
+    'demo-lead': () => demoLeadOpen(),
     'pick-role': (el) => { ui.loginRole = el.dataset.role; render(); setTimeout(() => $(ui.loginRole === 'mgmt' ? '#login-id' : '#f-empno')?.focus(), 0); },
     'login-mgmt': () => {
       const u = C.officeUserByLogin(co(), data(), $('#login-id').value);
@@ -4052,8 +4073,145 @@
   setInterval(async () => { if (Live.mode === 'cloud' && Live.h) { try { Live.h.refreshToken(await Cloud.token()); } catch { /* signed out */ } } }, 600000);
   window.__ops.live = Live;
 
+  // ---------------------------------------------------------------- public demo: role picker, bar, "request the full version"
+  function demoRole() {
+    return `<div class="role-screen"><div class="role-wrap" data-testid="demo-role">
+      <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-action="toggle-lang">${T('ui.lang')}</button></div>
+      <div class="role-brand">${logo()}<div><h1>${esc(L(co().name))}</h1><div class="muted">${esc(L(co().tagline))}</div></div></div>
+      <h2>${T('demo.pick')}</h2>
+      <div class="role-cards">
+        <button class="role-card" data-testid="demo-mgmt" data-action="demo-enter" data-role="mgmt"><span class="big">🧭</span><strong>${T('demo.asMgmt')}</strong><span class="muted small">${T('demo.asMgmtSub')}</span></button>
+        <button class="role-card" data-testid="demo-tech" data-action="demo-enter" data-role="tech"><span class="big">👷</span><strong>${T('demo.asTech')}</strong><span class="muted small">${T('demo.asTechSub')}</span></button>
+      </div>
+      <p class="small muted">ℹ ${T('demo.note')}</p>
+    </div></div>`;
+  }
+  function demoEnter(role) {
+    if (role === 'tech') {
+      const e = data().employees.find((x) => x.active !== false && x.role === 'Field') || data().employees[0];
+      setSession({ role: 'tech', empId: e.id });
+      location.hash = '#/t/home';
+    } else {
+      const u = co().users.find((x) => x.level === 'admin') || co().users[0];
+      setSession({ role: 'mgmt', level: u.level, name: u.name, userId: u.id, dept: C.deptOf(u), empId: u.emp || null });
+      location.hash = `#/m/${homePage()}`;
+    }
+    ui.loginRole = null; render();
+  }
+  const demoUi = { lead: null }; // { step: 'form' | 'thanks', err, busy, via }
+  function demoChrome() {
+    document.documentElement.classList.add('demo-on');
+    let root = document.getElementById('demo-root');
+    if (!root) { root = document.createElement('div'); root.id = 'demo-root'; document.body.prepend(root); root.addEventListener('click', demoClick); root.addEventListener('submit', demoSubmit); }
+    const key = `${lang()}|${demoUi.lead ? demoUi.lead.step + (demoUi.lead.busy ? 1 : 0) + demoUi.lead.err : ''}`;
+    if (root.dataset.key === key) return;
+    const keep = demoUi.lead?.step === 'form' ? demoFormValues() : null;
+    root.dataset.key = key;
+    root.innerHTML = `<div class="demo-bar" role="note" data-testid="demo-bar">🧪 ${T('demo.bar')}</div>
+      <button class="demo-fab" data-action="demo-lead" data-testid="demo-lead">✉ ${T('demo.request')}</button>
+      ${demoUi.lead ? demoLeadView() : ''}`;
+    if (keep) for (const [k, v] of Object.entries(keep)) { const el = root.querySelector(`[name="${k}"]`); if (el) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; } }
+    if (demoUi.lead?.step === 'form') demoCaptcha();
+  }
+  const LEAD_TEAM = ['1-10', '11-50', '51-200', '200+'];
+  function demoLeadView() {
+    const l = demoUi.lead;
+    if (l.step === 'thanks') return `<div class="modal-bg demo-modal" data-testid="demo-thanks"><div class="modal stack" role="dialog" aria-modal="true" aria-labelledby="demo-thanks-h">
+      <h2 id="demo-thanks-h">✅ ${T('demo.thanks')}</h2><p>${T(l.via === 'server' ? 'demo.thanksBody' : 'demo.thanksChat')}</p>
+      <div class="row"><button class="btn primary" data-demo="close">${T('demo.back')}</button></div></div></div>`;
+    const server = demoLeadServer(), wa = demoDigits(DEMO_CFG.whatsapp), mail = demoMail(DEMO_CFG.email);
+    const sel = (name, opts) => `<select name="${name}" required><option value=""></option>${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`;
+    return `<div class="modal-bg demo-modal"><form class="modal stack" role="dialog" aria-modal="true" aria-labelledby="demo-lead-h" data-testid="demo-form" novalidate>
+      <div class="row"><h2 id="demo-lead-h" class="grow">✉ ${T('demo.request')}</h2><button type="button" class="btn ghost icon" data-demo="close" aria-label="${T('ui.close')}">✕</button></div>
+      <p class="small muted">${T('demo.formIntro')}</p>
+      <div class="grid2">
+        <label class="field"><span>${T('demo.f.name')} *</span><input name="name" required maxlength="80" autocomplete="name"></label>
+        <label class="field"><span>${T('demo.f.company')} *</span><input name="company" required maxlength="120" autocomplete="organization"></label>
+        <label class="field"><span>${T('demo.f.email')} *</span><input name="email" type="email" required maxlength="120" dir="ltr" autocomplete="email"></label>
+        <label class="field"><span>${T('demo.f.phone')}</span><input name="phone" type="tel" maxlength="20" dir="ltr" autocomplete="tel" placeholder="+966 …"></label>
+        <label class="field"><span>${T('demo.f.team')} *</span>${sel('teamSize', LEAD_TEAM.map((v) => [v, v]))}</label>
+        <label class="field"><span>${T('demo.f.industry')} *</span>${sel('industry', C.INDUSTRIES.map((p) => [p.id, L(p.name)]))}</label>
+        <label class="field span-all"><span>${T('demo.f.message')}</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+      </div>
+      <label class="demo-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="row small"><input type="checkbox" name="consent" required> <span>${T('demo.f.consent')}</span></label>
+      ${server ? '<div id="demo-captcha" data-testid="demo-captcha"></div>' : ''}
+      ${l.err ? `<div class="lock-banner" role="alert" data-testid="demo-err">⚠ ${esc(l.err)}</div>` : ''}
+      <div class="row">
+        ${server ? `<button class="btn primary" type="submit" data-testid="demo-send" ${l.busy ? 'disabled' : ''}>${l.busy ? '…' : `📨 ${T('demo.send')}`}</button>` : ''}
+        ${wa ? `<button class="btn ${server ? '' : 'primary'}" type="button" data-demo="wa" data-testid="demo-wa">💬 WhatsApp</button>` : ''}
+        ${mail ? `<button class="btn" type="button" data-demo="mail" data-testid="demo-mail">📧 ${T('demo.byEmail')}</button>` : ''}
+      </div>
+      ${!server && !wa && !mail ? `<p class="small muted" data-testid="demo-nochannel">${T('demo.noChannel')}</p>` : ''}
+      <p class="small muted">🔒 ${T('demo.privacy')}</p>
+    </form></div>`;
+  }
+  const demoDigits = (x) => (/^\+?[0-9 ]{8,20}$/.test(String(x || '')) ? String(x).replace(/\D/g, '') : '');
+  const demoMail = (x) => (/^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(String(x || '')) ? String(x) : '');
+  const demoLeadServer = () => /^https:\/\//.test(DEMO_CFG.leadUrl || '') && /^[\w-]{10,100}$/.test(DEMO_CFG.turnstileSiteKey || '');
+  function demoLeadOpen() { demoUi.lead = { step: 'form', err: '', busy: false }; demoChrome(); setTimeout(() => document.querySelector('#demo-root [name=name]')?.focus(), 0); }
+  function demoFormValues() {
+    const f = document.querySelector('#demo-root form'); if (!f) return {};
+    return Object.fromEntries([...f.elements].filter((x) => x.name).map((x) => [x.name, x.type === 'checkbox' ? x.checked : x.value]));
+  }
+  /** The same checks the server makes (supabase/functions/_shared/lead.js); returns the cleaned lead or an error key. */
+  function demoLeadCheck(v) {
+    const clean = (x, n) => String(x ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+    const lead = { name: clean(v.name, 80), company: clean(v.company, 120), email: clean(v.email, 120).toLowerCase(), phone: clean(v.phone, 20), teamSize: v.teamSize, industry: v.industry, message: String(v.message ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/g, ' ').trim().slice(0, 1000), lang: lang() };
+    if (lead.name.length < 2 || lead.company.length < 2) return { err: 'demo.err.name' };
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(lead.email)) return { err: 'demo.err.email' };
+    if (lead.phone && !/^\+?[0-9 ()-]{6,20}$/.test(lead.phone)) return { err: 'demo.err.phone' };
+    if (!LEAD_TEAM.includes(lead.teamSize) || !C.industryById(lead.industry)) return { err: 'demo.err.choose' };
+    if (!v.consent) return { err: 'demo.err.consent' };
+    return { lead };
+  }
+  const demoText = (lead) => [`${T('demo.request')} — MoTTIS`, `${T('demo.f.name')}: ${lead.name}`, `${T('demo.f.company')}: ${lead.company}`, `${T('demo.f.email')}: ${lead.email}`, ...(lead.phone ? [`${T('demo.f.phone')}: ${lead.phone}`] : []), `${T('demo.f.team')}: ${lead.teamSize}`, `${T('demo.f.industry')}: ${L(C.industryById(lead.industry).name)}`, ...(lead.message ? [`${T('demo.f.message')}: ${lead.message}`] : [])].join('\n');
+  function demoClick(e) {
+    const b = e.target.closest('[data-demo], [data-action="demo-lead"]');
+    if (!b) { if (e.target.classList.contains('demo-modal')) { demoUi.lead = null; demoChrome(); } return; }
+    if (b.dataset.action === 'demo-lead') { e.stopPropagation(); return demoLeadOpen(); }
+    const k = b.dataset.demo;
+    if (k === 'close') { demoUi.lead = null; return demoChrome(); }
+    if (k === 'wa' || k === 'mail') {
+      const v = demoFormValues(); if (v.website) return; // a bot filled the hidden field
+      const r = demoLeadCheck(v);
+      if (r.err) { demoUi.lead.err = T(r.err); return demoChrome(); }
+      const text = demoText(r.lead);
+      const url = k === 'wa' ? `https://wa.me/${demoDigits(DEMO_CFG.whatsapp)}?text=${encodeURIComponent(text)}` : `mailto:${demoMail(DEMO_CFG.email)}?subject=${encodeURIComponent(`${T('demo.request')} — MoTTIS`)}&body=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+      demoUi.lead = { step: 'thanks', via: k, err: '', busy: false }; demoChrome();
+    }
+  }
+  let demoTsId = null;
+  function demoCaptcha() {
+    const box = document.getElementById('demo-captcha'); if (!box) return;
+    const draw = () => { try { box.innerHTML = ''; demoTsId = window.turnstile.render(box, { sitekey: DEMO_CFG.turnstileSiteKey, language: lang() }); } catch { /* shown on send */ } };
+    if (window.turnstile) return draw();
+    if (!document.getElementById('demo-ts')) { const sc = document.createElement('script'); sc.id = 'demo-ts'; sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => document.getElementById('demo-captcha') && demoCaptcha(); document.head.append(sc); }
+  }
+  async function demoSubmit(e) {
+    e.preventDefault();
+    if (!demoLeadServer() || demoUi.lead?.busy) return;
+    const v = demoFormValues();
+    const r = demoLeadCheck(v);
+    if (r.err) { demoUi.lead.err = T(r.err); return demoChrome(); }
+    const token = window.turnstile && demoTsId !== null ? window.turnstile.getResponse(demoTsId) : '';
+    if (!token) { demoUi.lead.err = T('demo.err.captcha'); return demoChrome(); }
+    demoUi.lead.busy = true; demoUi.lead.err = ''; demoChrome();
+    try {
+      const res = await fetch(DEMO_CFG.leadUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(DEMO_CFG.anonKey ? { apikey: DEMO_CFG.anonKey, Authorization: `Bearer ${DEMO_CFG.anonKey}` } : {}) }, body: JSON.stringify({ ...r.lead, website: v.website || '', token, source: 'demo' }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(T(`demo.err.${['captcha', 'rate', 'invalid', 'unavailable'].includes(j.error) ? j.error : 'send'}`));
+      demoUi.lead = { step: 'thanks', via: 'server', err: '', busy: false };
+    } catch (err) {
+      demoUi.lead.busy = false; demoUi.lead.err = err instanceof TypeError ? T('demo.err.send') : err.message;
+      try { if (demoTsId !== null) window.turnstile?.reset(demoTsId); } catch { /* ignore */ }
+    }
+    demoChrome();
+  }
+
   // ---------------------------------------------------------------- PWA (http/https only — skipped for file:// and works under WebView2 virtual hosts)
-  if (/^https?:$/.test(location.protocol)) {
+  if (!DEMO && /^https?:$/.test(location.protocol)) {
     const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.append(link);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
