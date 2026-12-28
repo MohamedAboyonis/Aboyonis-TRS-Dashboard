@@ -108,3 +108,9 @@ A second, standalone deliverable sits next to the React app. It is a white-label
 The ops app serves several fields of work from one core. Each field is a JSON pack in [`ops/src/industries/`](ops/src/industries/): Oil & Gas (the default, unchanged for existing companies), Construction & Contracting, Facility Management & Maintenance, and Other (general). A pack sets the words, the menu pages, the starting lists and fictional demo data. To add a field, see [`ops/src/industries/HOW-TO-ADD.md`](ops/src/industries/HOW-TO-ADD.md).
 
 The static marketing site for the platform (MoTTIS) lives in [`site/`](site/): `node site/build.mjs` writes the pages, and `node site/shots.mjs` takes screenshots from the demo data. The Pages workflow publishes it under `/site/` (Arabic) and `/site/en/` (English).
+
+---
+
+## Casing Running Planner (`casing-planner/casing-planner.html`)
+
+A standalone, offline planner for TRS supervisors: casing and equipment checks, tally import and audit, hookload simulation, live running log and a PJSM report, in English or Arabic. See [`casing-planner/README.md`](casing-planner/README.md).
