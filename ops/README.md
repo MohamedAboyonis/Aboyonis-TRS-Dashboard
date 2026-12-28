@@ -485,6 +485,10 @@ Technicians get a separate, very simple bilingual phone app: four big buttons, o
 
 On a job that runs today, **My job** also has four update buttons: progress, delay, safety (with an optional photo, which opens an HSE report for review) and "I need a tool or person". Updates are stored as `jobUpdates` (`jobu/save`) and `hseReports` (`hsr/save`), reach the office live, and appear on the dashboard, the job card, the HSE page and in the morning report. Phones and the office only share data when the company is connected to the cloud and each technician is invited; the dashboard warns when this PC is not connected.
 
+## Self-hosted server (no cloud)
+
+For a company that cannot use Supabase Cloud, [`deploy/selfhost/`](../deploy/selfhost/README.md) runs the same server on one Linux machine with Docker: open-source Supabase (Postgres, Auth, Realtime, Edge Runtime), Caddy for HTTPS (Let's Encrypt, an internal CA or the company certificate), and scripts for install, backup, restore, upgrade with rollback, and a PASS/FAIL health check. Everything in "Cloud sync", "Real-time updates" and "Daily alerts" works there unchanged. `configure-app.sh` writes the server address and the **public** key into `ops.html` (a JSON block with id `ops-cloud-preset`), so devices open straight on its sign-in screen; a device already connected to a server keeps it.
+
 ## Other sync targets (`/api/sync`, webhook, Power Automate, SharePoint)
 
 **Settings → Import/Export → Sync** (admin only). When sync is enabled:

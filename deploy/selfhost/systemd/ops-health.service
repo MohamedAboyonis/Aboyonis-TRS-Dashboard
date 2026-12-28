@@ -1,0 +1,11 @@
+# Health check every 5 minutes; a failure shows in `systemctl status ops-health` / journalctl and can feed your
+# monitoring (e.g. OnFailure= a mail/Teams notifier unit of your own).
+[Unit]
+Description=Operations server: health check
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ops/deploy/selfhost
+ExecStart=/opt/ops/deploy/selfhost/scripts/healthcheck.sh
